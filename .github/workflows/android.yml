@@ -327,6 +327,16 @@ jobs:
         if: github.event_name == 'pull_request'
         run: python3 scripts/verify-engine-artifacts.py --apk app/build/outputs/apk/debug/app-universal-debug.apk --require mihomo core tor amneziawg
 
+      - name: Run Android instrumented tests on emulator
+        if: github.event_name == 'pull_request'
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: ./gradlew connectedDebugAndroidTest
+
       - name: Upload debug APKs
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
