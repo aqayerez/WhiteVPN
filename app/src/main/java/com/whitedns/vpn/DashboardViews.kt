@@ -459,6 +459,8 @@ class SignalArcView(context: Context) : View(context) {
 
 class DashboardDataRowView(context: Context) : LinearLayout(context) {
     private val palette = WhiteDnsDesignTokens.forContext(context)
+    private var minimalHomeStyle = false
+    private var currentLabel = ""
     private val labelText = TextView(context).apply {
         textSize = 12f
         typeface = WhiteDnsBodyTypeface
@@ -529,7 +531,8 @@ class DashboardDataRowView(context: Context) : LinearLayout(context) {
     }
 
     fun setRow(label: String, value: CharSequence) {
-        labelText.text = label.uppercase()
+        currentLabel = label
+        labelText.text = if (minimalHomeStyle) label else label.uppercase()
         setValue(value)
     }
 
@@ -538,7 +541,18 @@ class DashboardDataRowView(context: Context) : LinearLayout(context) {
     }
 
     fun setLabel(label: String) {
-        labelText.text = label.uppercase()
+        currentLabel = label
+        labelText.text = if (minimalHomeStyle) label else label.uppercase()
+    }
+
+    /** Applies the calmer title case and spacing used by the home dashboard only. */
+    fun setMinimalHomeStyle() {
+        if (minimalHomeStyle) return
+        minimalHomeStyle = true
+        labelText.text = currentLabel
+        labelText.textSize = 13f
+        valueText.textSize = 15f
+        setPadding(dp(16), dp(14), dp(16), dp(14))
     }
 
     /** A warning is red, may wrap to two lines and follows the app language direction for mixed text. */

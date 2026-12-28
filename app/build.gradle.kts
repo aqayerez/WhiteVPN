@@ -4,9 +4,14 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("com.google.gms.google-services")
     id("org.jetbrains.kotlin.android")
 }
+
+// Opt-in debug mode for the com.rezavpn package, which has no Firebase client config.
+val firebaseFreeDebug = providers.gradleProperty("firebaseFreeDebug")
+    .map(String::toBoolean)
+    .getOrElse(false)
+if (!firebaseFreeDebug) apply(plugin = "com.google.gms.google-services")
 
 val releaseSigningPropertiesFile = rootProject.file("keystore.properties")
 val releaseSigningProperties = Properties().apply {
@@ -71,7 +76,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.whitedns.vpn"
+        applicationId = if (firebaseFreeDebug) "com.rezavpn" else "com.whitedns.vpn"
         minSdk = 26
         targetSdk = 35
         // Reserve the last digit for APK architecture. Increase by ten per release.
@@ -87,6 +92,7 @@ android {
             "PRIVATE_MIHOMO_SUBSCRIPTION_URL",
             buildConfigStringLiteral(privateMihomoSubscriptionUrl),
         )
+        buildConfigField("boolean", "FIREBASE_ENABLED", (!firebaseFreeDebug).toString())
 
         externalNativeBuild {
             cmake {
@@ -116,7 +122,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("boolean", "FIREBASE_ENABLED", (!firebaseFreeDebug).toString())
+        }
         release {
+            buildConfigField("boolean", "FIREBASE_ENABLED", "true")
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -150,7 +160,11 @@ android {
     sourceSets {
         getByName("main") {
             jniLibs.srcDir("src/main/jniLibs")
+            // Keep Firebase-dependent Kotlin in a disjoint source root: SourceDirectorySet
+            // excludes are not a safe way to control Kotlin Android compilation inputs.
+            if (!firebaseFreeDebug) java.srcDir("src/firebaseEnabled/java")
         }
+        if (firebaseFreeDebug) getByName("debug").java.srcDir("src/firebaseFreeDebug/java")
     }
 
     externalNativeBuild {
@@ -162,6 +176,12 @@ android {
 
     buildFeatures {
         buildConfig = true
+    }
+}
+
+gradle.taskGraph.whenReady {
+    if (firebaseFreeDebug && allTasks.any { it.name.contains("Release", ignoreCase = true) }) {
+        throw GradleException("-PfirebaseFreeDebug is supported only for debug tasks; release builds require their normal Firebase configuration.")
     }
 }
 
@@ -180,8 +200,10 @@ androidComponents {
 dependencies {
     compileOnly("com.google.code.findbugs:jsr305:3.0.2")
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation(platform("com.google.firebase:firebase-bom:34.15.0"))
-    implementation("com.google.firebase:firebase-analytics")
+    if (!firebaseFreeDebug) {
+        implementation(platform("com.google.firebase:firebase-bom:34.15.0"))
+        implementation("com.google.firebase:firebase-analytics")
+    }
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.json:json:20240303")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")

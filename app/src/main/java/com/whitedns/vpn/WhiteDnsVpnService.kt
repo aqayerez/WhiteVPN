@@ -520,6 +520,17 @@ class WhiteDnsVpnService : VpnService() {
                 "startId=$startId flags=$flags state=${state.wireName}",
         )
         val action = Actions.resolveServiceAction(intent?.action, appInitiated)
+        // A disconnect can cold-start this service via startForegroundService even when there is
+        // no VPN session to stop. Satisfy Android foreground-start deadline before stopVpn()
+        // takes its already-stopped fast path and calls stopSelf().
+        if (action == Actions.DISCONNECT) {
+            val message = if (state == VpnState.Started) {
+                getString(R.string.notification_connected)
+            } else {
+                getString(R.string.notification_starting)
+            }
+            startForeground(NOTIFICATION_ID, serviceNotification(message))
+        }
         val startsConnectionTest = action == Actions.TEST_CONNECTION_DELAYS || action == Actions.TEST_CONNECTION_SPEED
         if (startsConnectionTest && shouldStopServiceAfterConnectionTest(state)) {
             startForeground(NOTIFICATION_ID, serviceNotification(getString(R.string.connection_delay_testing)))

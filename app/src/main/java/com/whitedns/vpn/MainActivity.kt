@@ -1726,8 +1726,8 @@ open class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
-                leftMargin = dp(24)
-                rightMargin = dp(24)
+                leftMargin = dp(20)
+                rightMargin = dp(20)
                 this.topMargin = topMargin
             }
         }
@@ -1736,15 +1736,15 @@ open class MainActivity : Activity() {
         val headerBlock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_LTR
-            gravity = Gravity.CENTER
-            setPadding(dp(9), dp(4), dp(9), dp(4))
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            setPadding(0, dp(4), 0, dp(4))
             addView(TextView(this@MainActivity).apply {
                 text = "WhiteVPN"
-                textSize = 14.5f
+                textSize = 24f
                 typeface = WhiteDnsDisplayTypeface
                 setTextColor(TEXT_PRIMARY)
                 includeFontPadding = false
-                letterSpacing = -0.01f
+                letterSpacing = -0.02f
             })
             addView(TextView(this@MainActivity).apply {
                 text = BuildConfig.VERSION_NAME
@@ -1812,12 +1812,12 @@ open class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
             isSingleSelection = true
             isSelectionRequired = true
-            // Container with rounded background
+            // Quiet outlined surface matching the home selector cards.
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(16).toFloat()
-                setColor(withAlpha(SURFACE, 200))
-                setStroke(dp(1), withAlpha(OUTLINE, 180))
+                cornerRadius = dp(18).toFloat()
+                setColor(SURFACE)
+                setStroke(dp(1), withAlpha(OUTLINE, 140))
             }
             minimumHeight = dp(52)
             setPadding(dp(4), dp(4), dp(4), dp(4))
@@ -1952,6 +1952,16 @@ open class MainActivity : Activity() {
         downloadArrowIcon = AnimatedArrowIcon(this, isDownload = true)
         uploadArrowIcon = AnimatedArrowIcon(this, isDownload = false)
 
+        // A compact, truthful state line below the primary action.
+        val statusLine = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+            gravity = Gravity.CENTER
+            addView(statusDot, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
+            statusText.gravity = Gravity.CENTER_VERTICAL
+            addView(statusText, LinearLayout.LayoutParams(-2, dp(24)))
+        }
+
         // Speed stats row with animated arrow icons - matching the design
         fun speedStatRow(label: String, value: TextView, isDownload: Boolean, arrowIcon: AnimatedArrowIcon): View = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -2044,9 +2054,9 @@ open class MainActivity : Activity() {
             setPadding(dp(16), dp(12), dp(16), dp(12))
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(16).toFloat()
-                setColor(withAlpha(SURFACE, 200))
-                setStroke(dp(1), withAlpha(OUTLINE, 180))
+                cornerRadius = dp(20).toFloat()
+                setColor(SURFACE)
+                setStroke(dp(1), withAlpha(OUTLINE, 140))
             }
             addView(timerRow, LinearLayout.LayoutParams(-1, dp(44)))
             addView(
@@ -2070,6 +2080,7 @@ open class MainActivity : Activity() {
                 connectionOrb,
                 LinearLayout.LayoutParams(-2, -2),
             )
+            addView(statusLine, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
             addView(
                 publicServerNotice,
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) },
@@ -2083,10 +2094,12 @@ open class MainActivity : Activity() {
 
         locationSelectorRow = DashboardDataRowView(this).apply {
             setRow(getString(R.string.location_label), getString(R.string.option_automatic))
+            setMinimalHomeStyle()
             setOnRowClickListener { showLocationSelector() }
         }
         connectionSelectorRow = DashboardDataRowView(this).apply {
             setRow(getString(R.string.connection_label), getString(R.string.option_automatic))
+            setMinimalHomeStyle()
             setOnRowClickListener {
                 if (connectionChainPreferenceStore.read().enabled) {
                     showChainNodePicker(ConnectionChainSlot.Base)
@@ -2100,6 +2113,7 @@ open class MainActivity : Activity() {
                 getString(R.string.connection_chain_after),
                 getString(R.string.connection_chain_optional_detail),
             )
+            setMinimalHomeStyle()
             setOnRowClickListener {
                 // An engine route cannot be chained; send the user to pick a public config instead.
                 if (EngineProfileStore(this@MainActivity).selectedEngineId() != null) showProfilesPage()
@@ -2121,6 +2135,7 @@ open class MainActivity : Activity() {
         homeSubscriptionSelectorRow = DashboardDataRowView(this).apply {
             val subscriptionName = selectedSubscriptionName()
             setRow(getString(R.string.subscriptions_title), subscriptionName)
+            setMinimalHomeStyle()
             contentDescription = getString(
                 R.string.settings_value_content_description,
                 getString(R.string.subscriptions_title),
@@ -2130,6 +2145,7 @@ open class MainActivity : Activity() {
         }
         homeFragmentSelectorRow = DashboardDataRowView(this).apply {
             setRow(getString(R.string.fragments_section), "")
+            setMinimalHomeStyle()
             setOnRowClickListener { openFragmentSettingsFromHome() }
         }
         renderHomeFragmentRow()
@@ -2167,9 +2183,9 @@ open class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(16).toFloat()
-                setColor(withAlpha(SURFACE, 200))
-                setStroke(dp(1), withAlpha(OUTLINE, 180))
+                cornerRadius = dp(22).toFloat()
+                setColor(SURFACE)
+                setStroke(dp(1), withAlpha(OUTLINE, 140))
             }
             clipToOutline = true
             addView(locationSelectorRow, LinearLayout.LayoutParams(-1, -2))
@@ -2203,7 +2219,7 @@ open class MainActivity : Activity() {
         dashboardContent.apply {
             addView(
                 headerBlock,
-                contentParams(dp(34)),
+                contentParams(dp(20)),
             )
             addView(
                 signalSection,
@@ -8047,7 +8063,6 @@ open class MainActivity : Activity() {
     private fun renderState(state: VpnState) {
         val presentation = DashboardStatePresenter.forState(state)
         if (!presentation.showTransferSpeeds) resetTransferSpeeds()
-        val accent = accentFor(presentation.tone)
         connectionOrb.setVpnState(state)
         // Keep long-press diagnostics available even when the connection action is unavailable.
         connectionOrb.isEnabled = true
@@ -8063,7 +8078,8 @@ open class MainActivity : Activity() {
             }
         )
         statusText.text = getString(presentation.titleRes)
-        statusText.setTextColor(TEXT_SECONDARY)
+        // Keep the small state label high-contrast in both themes; state is conveyed by the dot/orb.
+        statusText.setTextColor(TEXT_PRIMARY)
         timerText.setTextColor(if (state == VpnState.Started) TEXT_PRIMARY else TEXT_SECONDARY)
         val egressCountry = if (state == VpnState.Started) {
             ConnectionLocationPolicy.countryFromText(connectionCountryFlag)
@@ -8344,13 +8360,6 @@ open class MainActivity : Activity() {
     private fun View.announceAccessibility(message: String) = announceForAccessibility(message)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    private fun accentFor(tone: DashboardTone): Int = when (tone) {
-        DashboardTone.Connected -> TEAL
-        DashboardTone.Progress -> AMBER
-        DashboardTone.Error -> ERROR
-        DashboardTone.Neutral -> palette.neutral
-    }
 
     private companion object {
         const val REQUEST_VPN_PERMISSION = 10
