@@ -226,7 +226,7 @@ class EngineFormsInstrumentedTest {
             editor(scenario)
             onView(withTagValue(org.hamcrest.Matchers.equalTo("name"))).inRoot(isDialog()).perform(replaceText("File draft"), closeSoftKeyboard())
             val file = File(context.cacheDir, "engine-import-tests/client.conf").apply { parentFile!!.mkdirs(); writeText("\uFEFF" + config) }
-            val uri = FileProvider.getUriForFile(context, "com.whitedns.vpn.engine-test-files", file)
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.engine-test-files", file)
             scenario.onActivity { host ->
                 val field = EngineProfilesUi::class.java.getDeclaredField("waitingForFile").apply { isAccessible = true }
                 field.setBoolean(host.ui, true)
