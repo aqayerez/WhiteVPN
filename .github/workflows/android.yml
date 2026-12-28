@@ -352,7 +352,22 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: ./gradlew connectedDebugAndroidTest
+          script: |
+            set -euo pipefail
+            # VpnService.prepare() checks the installed app's ACTIVATE_VPN app-op.
+            # Grant it to targetContext (com.whitedns.vpn), not the separate .test APK.
+            vpn_package="$(sed -n 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
+            [[ -n "$vpn_package" ]] || { echo "Could not determine Android applicationId" >&2; exit 1; }
+            ./gradlew installDebug
+            adb shell appops set "$vpn_package" ACTIVATE_VPN allow
+            appop_state="$(adb shell appops get "$vpn_package" ACTIVATE_VPN)"
+            printf '%s\n' "$appop_state"
+            grep -Fq 'ACTIVATE_VPN: allow' <<< "$appop_state" || {
+              echo "ACTIVATE_VPN was not enabled for app package $vpn_package" >&2
+              exit 1
+            }
+            # Instrumented tests independently assert VpnService.prepare() == null.
+            ./gradlew connectedDebugAndroidTest
 
 
       - name: Configure release signing
