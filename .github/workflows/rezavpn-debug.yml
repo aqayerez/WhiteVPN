@@ -1,0 +1,226 @@
+name: Rezavpn Firebase-free debug
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [home-redesign]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rezavpn-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NDK_VERSION: 29.0.14206865
+  GO_VERSION: 1.26.8
+  GRADLE_OPTS: -Dorg.gradle.logging.stacktrace=all
+
+jobs:
+  core:
+    name: FlClash core
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Restore core
+        id: cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            app/src/main/jniLibs/*/libclash.so
+            app/src/main/jniLibs/.mihomo-version
+            app/src/main/cpp/includes
+          # Key the cached core to the pinned sources, compatibility patch, Go and NDK.
+          key: flclash-${{ env.NDK_VERSION }}-${{ hashFiles('scripts/build-flclash-core.sh', 'scripts/prepare-mihomo-amneziawg.sh', 'native/patches/mihomo-generator-compatibility.patch', 'native/patches/mihomo-amneziawg-v3.patch', 'native/patches/flclash-filternet-bridge.patch', 'native/filternet/**') }}
+
+      - uses: actions/setup-go@v7
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+
+      - name: Build core
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          ANDROID_NDK="$ANDROID_HOME/ndk/$NDK_VERSION" bash scripts/build-flclash-core.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-core
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            app/src/main/jniLibs/*/libclash.so
+            app/src/main/jniLibs/.mihomo-version
+            app/src/main/cpp/includes
+
+  engines:
+    name: Engines (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - group: enginecore
+            outputs: app/libs/enginecore.aar
+            inputs: scripts/build-enginecore.py
+          - group: tor
+            outputs: |
+              app/src/main/jniLibs/*/libtor.so
+              app/src/main/jniLibs/*/libobfs4proxy.so
+              app/src/main/jniLibs/*/libsnowflake.so
+              app/src/main/jniLibs/*/libconjure.so
+            inputs: scripts/build-tor-engine.sh
+          - group: amneziawg
+            outputs: app/src/main/jniLibs/*/libamneziawg.so
+            inputs: scripts/build-amneziawg.py
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Restore ${{ matrix.group }}
+        id: cache
+        uses: actions/cache@v5
+        with:
+          path: ${{ matrix.outputs }}
+          key: engine-${{ matrix.group }}-${{ env.NDK_VERSION }}-${{ hashFiles(matrix.inputs, 'scripts/build-tor-transports.py', 'scripts/fetch-tor-input.py', 'native/**') }}
+
+      - uses: actions/setup-java@v5
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-go@v7
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+
+      - name: Build ${{ matrix.group }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
+          case "${{ matrix.group }}" in
+            enginecore) python3 scripts/build-enginecore.py ;;
+            tor)
+              NDK="$ANDROID_NDK_HOME" bash scripts/build-tor-engine.sh
+              python3 scripts/build-tor-transports.py
+              ;;
+            amneziawg) python3 scripts/build-amneziawg.py ;;
+          esac
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.group }}
+          if-no-files-found: error
+          retention-days: 1
+          path: ${{ matrix.outputs }}
+
+  build:
+    name: Test and build com.rezavpn debug
+    needs: [core, engines]
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android toolchain
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;35.0.0' "ndk;$NDK_VERSION" 'cmake;3.22.1' > /dev/null
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      # Download native build outputs into the paths expected by the app project.
+      - uses: actions/download-artifact@v5
+        with:
+          name: native-core
+          path: app/src/main
+      - uses: actions/download-artifact@v5
+        with:
+          name: native-enginecore
+          path: app/libs
+      - uses: actions/download-artifact@v5
+        with:
+          name: native-tor
+          path: app/src/main/jniLibs
+      - uses: actions/download-artifact@v5
+        with:
+          name: native-amneziawg
+          path: app/src/main/jniLibs
+
+      - name: Verify native dependencies
+        run: |
+          find app/src/main/jniLibs -name '*.so' -exec chmod +x {} +
+          python3 scripts/verify-engine-artifacts.py --require mihomo core tor amneziawg
+
+      # No google-services.json or Firebase credentials are used in this workflow.
+      - name: Run unit tests and build Firebase-free debug APKs
+        run: ./gradlew -PfirebaseFreeDebug=true testDebugUnitTest assembleDebug compileDebugAndroidTestKotlin
+
+      - name: Verify ARM64 package and engine contents
+        run: |
+          apk=app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          test -f "$apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name aapt | sort -V | tail -n 1)"
+          test -x "$aapt"
+          "$aapt" dump badging "$apk" | grep -q "^package: name='com.rezavpn'"
+          python3 scripts/verify-engine-artifacts.py --apk app/build/outputs/apk/debug/app-universal-debug.apk --require mihomo core tor amneziawg
+          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libclash.so' >/dev/null
+          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libtor.so' >/dev/null
+          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libamneziawg.so' >/dev/null
+
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run instrumented tests on emulator
+        uses: ReactiveCircus/android-emulator-runner@v2
+        timeout-minutes: 20
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -eu
+            vpn_package=com.rezavpn
+            ./gradlew -PfirebaseFreeDebug=true installDebug
+            adb shell appops set "$vpn_package" ACTIVATE_VPN allow
+            appop_state=$(adb shell appops get "$vpn_package" ACTIVATE_VPN)
+            printf '%s\n' "$appop_state"
+            printf '%s\n' "$appop_state" | grep -F 'ACTIVATE_VPN: allow' >/dev/null || {
+              echo "ACTIVATE_VPN was not enabled for app package $vpn_package" >&2
+              exit 1
+            }
+            ./gradlew -PfirebaseFreeDebug=true connectedDebugAndroidTest
+
+      - name: Upload ARM64 APK and test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rezavpn-arm64-debug-${{ github.sha }}
+          path: |
+            app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+            app/build/test-results/testDebugUnitTest/**
+            app/build/outputs/androidTest-results/connected/**
+          if-no-files-found: warn
+          retention-days: 7
