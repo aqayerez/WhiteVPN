@@ -979,7 +979,7 @@ open class MainActivity : Activity() {
                                 menu.add(0, index, index, labelRes)
                             }
                             setOnMenuItemClickListener { item ->
-                                overflowActions[item.itemId].second()
+           '                     overflowActions[item.itemId].second()
                                 true
                             }
                         }.show()
@@ -1110,7 +1110,7 @@ open class MainActivity : Activity() {
                         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                             ?.use { if (it.moveToFirst()) it.getString(0) else null }
                     }.getOrNull().orEmpty()
-                    filename.substringBeforeLast('.').trim().take(60) to source
+                    filename.substringBeforeLast('"'"'.'"'"').trim().take(60) to source
                 }
                 showAddSubscriptionDialog(source, name)
             } catch (error: CancellationException) {
@@ -1218,7 +1218,7 @@ open class MainActivity : Activity() {
                             Toast.makeText(this@MainActivity, getString(R.string.subscription_updated, updated.name), Toast.LENGTH_SHORT).show()
                         }
                         .onFailure { error ->
-                            DiagnosticLogger.warn(this@MainActivity, "warp.edit.failed", error = error)
+                        '    DiagnosticLogger.warn(this@MainActivity, "warp.edit.failed", error = error)
                             dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
                             Toast.makeText(this@MainActivity, R.string.subscription_operation_failed, Toast.LENGTH_LONG).show()
                         }
@@ -1480,7 +1480,7 @@ open class MainActivity : Activity() {
         return store.readUserSubscription(selectedId)?.name ?: builtInSubscriptionName(selectedId)
     }
 
-    private fun builtInSubscriptionName(id: String): String = getString(
+    private fun builtInSubscriptionName(id: String): String = get'String(
         if (id == SubscriptionStore.PUBLIC_SUBSCRIPTION_ID) {
             R.string.subscription_public_name
         } else {
@@ -1752,9 +1752,9 @@ open class MainActivity : Activity() {
         }
         val viewport = FrameLayout(this).apply {
             setPadding(0, 0, 0, dp(24))
-            // Allow particles to extend beyond this layout's bounds
+            // Allow particles to extend beyond this layout'"'"'s bounds
             clipChildren = false
-            clipToPadding = false
+            clipTo''Padding = false
         }
         scrollView.addView(
             viewport,
@@ -1769,7 +1769,7 @@ open class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(0, 0, 0, dp(24))
-            // Allow particles to extend beyond this layout's bounds
+            // Allow particles to extend beyond this layout'"'"'s bounds
             clipChildren = false
             clipToPadding = false
         }
@@ -2040,7 +2040,7 @@ open class MainActivity : Activity() {
                     typeface = WhiteDnsBodyTypeface
                     setTextColor(TEXT_SECONDARY)
                     includeFontPadding = false
-                }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6) })
+                }, LinearLayout.LayoutParams(-2, -2).apply { marginStart '= dp(6) })
             }, LinearLayout.LayoutParams(0, -2, 1f))
             // Value on right
             addView(value, LinearLayout.LayoutParams(-2, -2))
@@ -4981,7 +4981,7 @@ open class MainActivity : Activity() {
         val content = MaxWidthLinearLayout(this).apply {
             maxWidthPx = dp(640)
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(20), dp(24), dp(12))
+            setPadding(dp(20), dp(16), dp(20), dp(10))
         }
 
         val backButton = ImageButton(this).apply {
@@ -5000,10 +5000,12 @@ open class MainActivity : Activity() {
                 if (pickerMode) R.string.connection_chain_picker_title
                 else R.string.connection_testing_page_title,
             )
-            textSize = 24f
+            textSize = 23f
             typeface = WhiteDnsDisplayTypeface
             setTextColor(TEXT_PRIMARY)
             includeFontPadding = false
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
         }
         val settings = connectionTestSettingsPreferenceStore.read()
         val pageConfig = TextView(this).apply {
@@ -5021,12 +5023,20 @@ open class MainActivity : Activity() {
             typeface = WhiteDnsDataTypeface
             setTextColor(TEAL)
             includeFontPadding = false
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            setPadding(dp(10), dp(7), dp(10), dp(7))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(withAlpha(TEAL, if (palette.isDark) 28 else 18))
+                setStroke(dp(1), withAlpha(TEAL, if (palette.isDark) 70 else 54))
+            }
         }
         val headerCopy = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
             addView(pageTitle, LinearLayout.LayoutParams(-1, -2))
-            addView(pageConfig, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            addView(pageConfig, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         }
         val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -5035,12 +5045,13 @@ open class MainActivity : Activity() {
             addView(backButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) })
             addView(headerCopy, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        val headerRule = View(this).apply { setBackgroundColor(OUTLINE) }
+        val headerRule = View(this).apply { setBackgroundColor(withAlpha(OUTLINE, 150)) }
 
-        // Filter row - horizontal with chips
+        // Compact, paired filters remain easy to reach on narrow screens.
         val filterRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
         }
 
         fun filterChip(text: String) = TextView(this).apply {
@@ -5050,13 +5061,26 @@ open class MainActivity : Activity() {
             setTextColor(TEXT_PRIMARY)
             includeFontPadding = false
             gravity = Gravity.CENTER
-            maxLines = 1
+            maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
-            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            minHeight = dp(48)
+            minimumHeight = dp(48)
             background = GradientDrawable().apply {
-                cornerRadius = dp(20).toFloat()
+                cornerRadius = dp(16).toFloat()
                 setStroke(dp(1), OUTLINE)
                 setColor(SURFACE)
+            }
+            isClickable = true
+            isFocusable = true
+        }
+
+        fun updateFilterStyle(button: TextView, active: Boolean) {
+            button.isSelected = active
+            button.setTextColor(if (active) TEAL else TEXT_PRIMARY)
+            (button.background as? GradientDrawable)?.apply {
+                setColor(if (active) withAlpha(TEAL, if (palette.isDark) 34 else 20) else SURFACE)
+                setStroke(dp(1), if (active) withAlpha(TEAL, if (palette.isDark) 190 else 150) else OUTLINE)
             }
         }
 
@@ -5101,12 +5125,18 @@ open class MainActivity : Activity() {
             null
         }
 
-        filterRow.addView(countryFilterButton, LinearLayout.LayoutParams(0, dp(48), 1f))
-        filterRow.addView(typeFilterButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(8) })
+        filterRow.addView(countryFilterButton, LinearLayout.LayoutParams(0, -2, 1f))
+        filterRow.addView(typeFilterButton, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8) })
 
         // Progress section
         val progressSection = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(12), dp(12), dp(10))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(palette.surfaceElevated1)
+                setStroke(dp(1), OUTLINE)
+            }
             visibility = View.GONE
         }
         val progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -5123,6 +5153,9 @@ open class MainActivity : Activity() {
             setTextColor(TEXT_SECONDARY)
             includeFontPadding = false
             gravity = Gravity.CENTER
+            maxLines = 3
+            ellipsize = TextUtils.TruncateAt.END
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         progressSection.addView(progressBar, LinearLayout.LayoutParams(-1, dp(4)))
         progressSection.addView(testStatus, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
@@ -5137,6 +5170,8 @@ open class MainActivity : Activity() {
             iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             textSize = 14f
             typeface = WhiteDnsBodyBoldTypeface
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
             minWidth = 0
             minimumWidth = 0
             minHeight = dp(48)
@@ -5152,6 +5187,12 @@ open class MainActivity : Activity() {
         val controlRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(18).toFloat()
+                setColor(palette.surfaceElevated1)
+                setStroke(dp(1), OUTLINE)
+            }
         }
 
         val pauseButton = MaterialButton(this).apply {
@@ -5249,7 +5290,7 @@ open class MainActivity : Activity() {
                         typeface = WhiteDnsBodyBoldTypeface
                         setTextColor(TEXT_PRIMARY)
                         includeFontPadding = false
-                        maxLines = 1
+                        maxLines = 2
                         ellipsize = TextUtils.TruncateAt.END
                     }
                     val detail = TextView(this@MainActivity).apply {
@@ -5257,7 +5298,7 @@ open class MainActivity : Activity() {
                         typeface = WhiteDnsDataTypeface
                         setTextColor(TEXT_SECONDARY)
                         includeFontPadding = false
-                        maxLines = 1
+                        maxLines = 2
                         ellipsize = TextUtils.TruncateAt.END
                     }
                     val delayBadge = TextView(this@MainActivity).apply {
@@ -5345,13 +5386,14 @@ open class MainActivity : Activity() {
 
                     row = LinearLayout(this@MainActivity).apply {
                         orientation = LinearLayout.VERTICAL
-                        setPadding(dp(12), dp(10), dp(12), dp(10))
+                        setPadding(dp(14), dp(12), dp(14), dp(12))
+                        isFocusable = true
                         addView(container, LinearLayout.LayoutParams(-1, -2))
                     }
-                    // Card-like background
                     row.background = GradientDrawable().apply {
-                        cornerRadius = dp(12).toFloat()
+                        cornerRadius = dp(16).toFloat()
                         setColor(SURFACE)
+                        setStroke(dp(1), OUTLINE)
                     }
                     holder = ConnectionRowHolder(
                         container,
@@ -5383,13 +5425,15 @@ open class MainActivity : Activity() {
 
                 // Update selection state
                 holder.checkIcon.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
-                (row.background as? GradientDrawable)?.setColor(
-                    if (isSelected) ((TEAL and 0x00FFFFFF) or (0x18 shl 24)) else SURFACE
-                )
-                (row.background as? GradientDrawable)?.setStroke(
-                    dp(1),
-                    if (isSelected) TEAL else OUTLINE
-                )
+                (row.background as? GradientDrawable)?.apply {
+                    setColor(
+                        if (isSelected) withAlpha(TEAL, if (palette.isDark) 36 else 22) else SURFACE,
+                    )
+                    setStroke(
+                        dp(1),
+                        if (isSelected) withAlpha(TEAL, if (palette.isDark) 205 else 165) else OUTLINE,
+                    )
+                }
                 row.isSelected = isSelected
                 var protocolDescription: String? = null
 
@@ -5605,16 +5649,12 @@ open class MainActivity : Activity() {
             typeFilterButton.isEnabled = !testRunning && !speedTestRunning && availableTypes.isNotEmpty()
             typeFilterButton.alpha = if (typeFilterButton.isEnabled) 1f else 0.5f
             typeFilterButton.text = selectedTypesLabel()
-            (typeFilterButton.background as? GradientDrawable)?.setStroke(
-                dp(1), if (selectedTypes.size < availableTypes.size) TEAL else OUTLINE
-            )
+            updateFilterStyle(typeFilterButton, selectedTypes.size < availableTypes.size)
 
             countryFilterButton.isEnabled = !testRunning && !speedTestRunning && countryOptions.size > 1
             countryFilterButton.alpha = if (countryFilterButton.isEnabled) 1f else 0.5f
             countryFilterButton.text = selectedCountryLabel()
-            (countryFilterButton.background as? GradientDrawable)?.setStroke(
-                dp(1), if (selectedCountryCodes != availableCountryCodes) TEAL else OUTLINE
-            )
+            updateFilterStyle(countryFilterButton, selectedCountryCodes != availableCountryCodes)
 
             // Progress section
             val failed = lastTestStatus == Actions.DELAY_TEST_FAILED
@@ -6074,17 +6114,17 @@ open class MainActivity : Activity() {
         subscriptionFilterButton?.let { button ->
             content.addView(
                 button,
-                LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(10) },
+                LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) },
             )
         }
-        content.addView(filterRow, LinearLayout.LayoutParams(-1, dp(48)))
+        content.addView(filterRow, LinearLayout.LayoutParams(-1, -2))
         content.addView(
             progressSection,
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) },
         )
         content.addView(
             controlRow,
-            LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(12) },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) },
         )
         content.addView(
             list,
