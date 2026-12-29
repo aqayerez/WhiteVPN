@@ -1,11 +1,11 @@
 <resources>
-    <string name="widget_description">Connect or disconnect WhiteVPN from your home screen</string>
+    <string name="widget_description">Connect or disconnect RezVpN from your home screen</string>
     <string name="widget_connect">Connect</string>
     <string name="widget_disconnected">Not connected</string>
-    <string name="widget_open_app">Open WhiteVPN</string>
-    <string name="app_name">WhiteVPN</string>
+    <string name="widget_open_app">Open RezVpN</string>
+    <string name="app_name">RezVpN</string>
     <string name="notification_channel_vpn">VPN connection</string>
-    <string name="notification_title">WhiteVPN</string>
+    <string name="notification_title">RezVpN</string>
     <string name="notification_starting">Connecting</string>
     <string name="notification_connected">Connected</string>
     <string name="notification_connected_public">Connected using public servers</string>
