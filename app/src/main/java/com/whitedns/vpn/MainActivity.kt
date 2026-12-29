@@ -442,15 +442,16 @@ open class MainActivity : Activity() {
         // New bottom navigation with pill-shaped container
         val tabs = TabLayout(this).apply {
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-            minimumHeight = dp(72)
+            minimumHeight = dp(64)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(24).toFloat()
-                setColor(withAlpha(SURFACE, 220))
+                cornerRadius = dp(20).toFloat()
+                setColor(withAlpha(SURFACE, 232))
+                setStroke(dp(1), withAlpha(OUTLINE, 110))
             }
             elevation = 0f
-            setSelectedTabIndicatorHeight(dp(3))
-            setSelectedTabIndicatorColor(TEAL)
+            setSelectedTabIndicatorHeight(0)
+            setSelectedTabIndicatorColor(Color.TRANSPARENT)
             setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_BOTTOM)
             setTabIndicatorFullWidth(false)
             setTabTextColors(TEXT_SECONDARY, TEAL)
@@ -496,8 +497,8 @@ open class MainActivity : Activity() {
         appTabs = tabs
         val tabsHost = FrameLayout(this).apply {
             setBackgroundColor(Color.TRANSPARENT)
-            setPadding(dp(18), 0, dp(18), dp(18))
-            addView(tabs, FrameLayout.LayoutParams(-1, dp(72)))
+            setPadding(dp(16), 0, dp(16), dp(14))
+            addView(tabs, FrameLayout.LayoutParams(-1, dp(64)))
         }
         ViewCompat.setOnApplyWindowInsetsListener(tabsHost) { view, insets ->
             val navigationBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
@@ -1732,27 +1733,34 @@ open class MainActivity : Activity() {
             }
         }
 
-        // Centered product header
+        // Compact, left-aligned identity header; the version stays secondary to the product name.
         val headerBlock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
-            gravity = Gravity.CENTER_VERTICAL or Gravity.START
-            setPadding(0, dp(4), 0, dp(4))
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(2), dp(2), dp(2), dp(2))
             addView(TextView(this@MainActivity).apply {
                 text = getString(R.string.app_name)
-                textSize = 24f
+                textSize = 21f
                 typeface = WhiteDnsDisplayTypeface
                 setTextColor(TEXT_PRIMARY)
                 includeFontPadding = false
-                letterSpacing = -0.02f
+                letterSpacing = -0.025f
             })
             addView(TextView(this@MainActivity).apply {
                 text = BuildConfig.VERSION_NAME
-                textSize = 11.5f
-                typeface = WhiteDnsBodyTypeface
+                textSize = 10.5f
+                typeface = WhiteDnsDataTypeface
                 setTextColor(palette.textTertiary)
                 includeFontPadding = false
-            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(9) })
+                setPadding(dp(8), dp(5), dp(8), dp(5))
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(10).toFloat()
+                    setColor(withAlpha(SURFACE, if (palette.isDark) 210 else 235))
+                    setStroke(dp(1), withAlpha(OUTLINE, 100))
+                }
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10) })
         }
 
         // New segmented tab switcher with rounded corners
@@ -2069,26 +2077,39 @@ open class MainActivity : Activity() {
             addView(speedStatsRow, LinearLayout.LayoutParams(-1, dp(44)))
         }
 
-        val signalSection = LinearLayout(this).apply {
+        val actionPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
             gravity = Gravity.CENTER_HORIZONTAL
-            // Allow particles to extend beyond this layout's bounds
-            clipChildren = false
-            clipToPadding = false
-            // Connection orb button - centered at top
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(24).toFloat()
+                setColor(SURFACE)
+                setStroke(dp(1), withAlpha(OUTLINE, 150))
+            }
+            addView(statusLine, LinearLayout.LayoutParams(-1, dp(26)))
+            // A full-width action gives the separately-styled control a proper landscape canvas.
             addView(
                 connectionOrb,
-                LinearLayout.LayoutParams(-2, -2),
+                LinearLayout.LayoutParams(-1, dp(104)).apply { topMargin = dp(6) },
             )
-            addView(statusLine, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
             addView(
                 publicServerNotice,
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) },
             )
-            // Connection status and traffic metrics
+        }
+
+        val signalSection = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            clipChildren = false
+            clipToPadding = false
+            addView(actionPanel, LinearLayout.LayoutParams(-1, -2))
+            // Elapsed time and live throughput are grouped separately from the primary action.
             addView(
                 statusCard,
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) },
             )
         }
 
@@ -2219,20 +2240,21 @@ open class MainActivity : Activity() {
         dashboardContent.apply {
             addView(
                 headerBlock,
-                contentParams(dp(20)),
+                contentParams(dp(16)),
             )
+            // Primary action and status lead; traffic remains a distinct, scannable card.
             addView(
                 signalSection,
-                contentParams(dp(24)),
+                contentParams(dp(18)),
             )
-            // VPN/Proxy tab switcher
+            // VPN/Proxy is an explicit mode choice before route and location selection.
             addView(
                 connectionModeGroup,
-                contentParams(dp(16)),
+                contentParams(dp(14)),
             )
             addView(
                 dataRows,
-                contentParams(dp(16)),
+                contentParams(dp(12)),
             )
         }
         viewport.addView(
