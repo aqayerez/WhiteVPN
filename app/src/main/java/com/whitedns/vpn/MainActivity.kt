@@ -384,8 +384,7 @@ open class MainActivity : Activity() {
         (lastNonConfigurationInstance as? EngineEditorState)?.let(engineProfilesUi::restoreEditor)
         renderState(VpnState.Stopped)
         refreshLocationOptions()
-        fetchPrivateSubscriptionOnLoad()
-        if (savedInstanceState?.getBoolean(STATE_CONNECTION_TESTING_PAGE) == true) {
+        fetchPrivateSubscriptionOnLoad()if (savedInstanceState?.getBoolean(STATE_CONNECTION_TESTING_PAGE) == true) {
             val chainSlot = ConnectionChainSlot.fromWireName(
                 savedInstanceState.getString(STATE_CHAIN_PICKER_SLOT),
             )
@@ -797,8 +796,7 @@ open class MainActivity : Activity() {
         if (selectedEngine != null && engineProfiles.none { it.id == selectedEngine }) {
             subscriptionsList.addView(
                 TextView(this).apply {
-                    setText(R.string.engine_missing_profile)
-                    setTextColor(TEXT_SECONDARY)
+                    setText(R.string.engine_missing_profile)setTextColor(TEXT_SECONDARY)
                 },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) },
             )
@@ -979,7 +977,7 @@ open class MainActivity : Activity() {
                                 menu.add(0, index, index, labelRes)
                             }
                             setOnMenuItemClickListener { item ->
-           '                     overflowActions[item.itemId].second()
+                                overflowActions[item.itemId].second()
                                 true
                             }
                         }.show()
@@ -1023,8 +1021,7 @@ open class MainActivity : Activity() {
     private fun showAddSubscriptionMenu(anchor: View) {
         whiteDnsPopupMenu(anchor).apply {
             if (packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
-                menu.add(R.string.subscription_scan_qr).setOnMenuItemClickListener {
-                    startSubscriptionQrScan()
+                menu.add(R.string.subscription_scan_qr).setOnMenuItemClickListener {startSubscriptionQrScan()
                     true
                 }
             }
@@ -1110,7 +1107,7 @@ open class MainActivity : Activity() {
                         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                             ?.use { if (it.moveToFirst()) it.getString(0) else null }
                     }.getOrNull().orEmpty()
-                    filename.substringBeforeLast('"'"'.'"'"').trim().take(60) to source
+                    filename.substringBeforeLast('.').trim().take(60) to source
                 }
                 showAddSubscriptionDialog(source, name)
             } catch (error: CancellationException) {
@@ -1217,8 +1214,7 @@ open class MainActivity : Activity() {
                             if (updated.id == userSubscriptionManager.selectedId()) refreshLocationOptions()
                             Toast.makeText(this@MainActivity, getString(R.string.subscription_updated, updated.name), Toast.LENGTH_SHORT).show()
                         }
-                        .onFailure { error ->
-                        '    DiagnosticLogger.warn(this@MainActivity, "warp.edit.failed", error = error)
+                        .onFailure { error ->DiagnosticLogger.warn(this@MainActivity, "warp.edit.failed", error = error)
                             dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
                             Toast.makeText(this@MainActivity, R.string.subscription_operation_failed, Toast.LENGTH_LONG).show()
                         }
@@ -1480,7 +1476,7 @@ open class MainActivity : Activity() {
         return store.readUserSubscription(selectedId)?.name ?: builtInSubscriptionName(selectedId)
     }
 
-    private fun builtInSubscriptionName(id: String): String = get'String(
+    private fun builtInSubscriptionName(id: String): String = getString(
         if (id == SubscriptionStore.PUBLIC_SUBSCRIPTION_ID) {
             R.string.subscription_public_name
         } else {
@@ -1660,8 +1656,7 @@ open class MainActivity : Activity() {
         if (removed == 0) return
         ConnectionDelayTestState.snapshots().forEach { session ->
             sendBroadcast(
-                Intent(Actions.CONNECTION_DELAY_TEST_CHANGED)
-                    .setPackage(packageName)
+                Intent(Actions.CONNECTION_DELAY_TEST_CHANGED).setPackage(packageName)
                     .putExtra(Actions.EXTRA_DELAY_TEST_ID, session.testId),
             )
         }
@@ -1752,9 +1747,9 @@ open class MainActivity : Activity() {
         }
         val viewport = FrameLayout(this).apply {
             setPadding(0, 0, 0, dp(24))
-            // Allow particles to extend beyond this layout'"'"'s bounds
+            // Allow particles to extend beyond this layout's bounds
             clipChildren = false
-            clipTo''Padding = false
+            clipToPadding = false
         }
         scrollView.addView(
             viewport,
@@ -1769,7 +1764,7 @@ open class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(0, 0, 0, dp(24))
-            // Allow particles to extend beyond this layout'"'"'s bounds
+            // Allow particles to extend beyond this layout's bounds
             clipChildren = false
             clipToPadding = false
         }
@@ -1893,8 +1888,7 @@ open class MainActivity : Activity() {
             addOnButtonCheckedListener { _, checkedId, isChecked ->
                 if (isChecked && isEnabled) {
                     saveConnectionMode(
-                        if (checkedId == proxyModeButton.id) ConnectionMode.Proxy else ConnectionMode.Vpn,
-                    )
+                        if (checkedId == proxyModeButton.id) ConnectionMode.Proxy else ConnectionMode.Vpn,)
                 }
             }
         }
@@ -2040,7 +2034,7 @@ open class MainActivity : Activity() {
                     typeface = WhiteDnsBodyTypeface
                     setTextColor(TEXT_SECONDARY)
                     includeFontPadding = false
-                }, LinearLayout.LayoutParams(-2, -2).apply { marginStart '= dp(6) })
+                }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6) })
             }, LinearLayout.LayoutParams(0, -2, 1f))
             // Value on right
             addView(value, LinearLayout.LayoutParams(-2, -2))
@@ -2139,8 +2133,7 @@ open class MainActivity : Activity() {
                 cornerRadius = dp(24).toFloat()
                 setColor(SURFACE)
                 setStroke(dp(1), withAlpha(OUTLINE, 150))
-            }
-            addView(statusLine, LinearLayout.LayoutParams(-1, dp(26)))
+            }addView(statusLine, LinearLayout.LayoutParams(-1, dp(26)))
             // A full-width action gives the separately-styled control a proper landscape canvas.
             addView(
                 connectionOrb,
@@ -2366,8 +2359,7 @@ open class MainActivity : Activity() {
             onClick: (View) -> Unit,
         ) = DashboardDataRowView(this).apply {
             val title = getString(titleRes)
-            setRow(title, value)
-            contentDescription = getString(R.string.settings_value_content_description, title, value)
+            setRow(title, value)contentDescription = getString(R.string.settings_value_content_description, title, value)
             setOnRowClickListener { onClick(this) }
         }
         settingsSubscriptionSelectorRow = appPreferenceRow(
@@ -2992,8 +2984,7 @@ open class MainActivity : Activity() {
             setHintTextColor(TEXT_SECONDARY)
             setOnEditorActionListener { _, actionId, _ ->
                 if (actionId != EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
-                commitFrontingIpInput(reconnectIfChanged = true)
-                clearFocus()
+                commitFrontingIpInput(reconnectIfChanged = true)clearFocus()
                 true
             }
             setOnFocusChangeListener { _, hasFocus ->
@@ -3237,8 +3228,7 @@ open class MainActivity : Activity() {
                     setTextColor(TEAL)
                     includeFontPadding = false
                     gravity = Gravity.CENTER
-                },
-                LinearLayout.LayoutParams(
+                },LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 ).apply { marginStart = dp(8) },
@@ -4153,8 +4143,7 @@ open class MainActivity : Activity() {
         }
 
         fun render() {
-            val settings = connectionChainPreferenceStore.read()
-            val controlsEnabled = buttonModel.state != VpnState.Starting &&
+            val settings = connectionChainPreferenceStore.read()val controlsEnabled = buttonModel.state != VpnState.Starting &&
                 buttonModel.state != VpnState.Stopping
             if (enabledSwitch.isChecked != settings.enabled) enabledSwitch.isChecked = settings.enabled
             enabledSwitch.isEnabled = controlsEnabled
@@ -4375,8 +4364,7 @@ open class MainActivity : Activity() {
 
     private fun advancedToggleRow(
         title: String,
-        detail: String,
-        toggle: MaterialSwitch,
+        detail: String,toggle: MaterialSwitch,
     ): View {
         val toggleStates = arrayOf(
             intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked),
@@ -5292,8 +5280,7 @@ open class MainActivity : Activity() {
                         includeFontPadding = false
                         maxLines = 2
                         ellipsize = TextUtils.TruncateAt.END
-                    }
-                    val detail = TextView(this@MainActivity).apply {
+                    }val detail = TextView(this@MainActivity).apply {
                         textSize = 12f
                         typeface = WhiteDnsDataTypeface
                         setTextColor(TEXT_SECONDARY)
@@ -5483,8 +5470,7 @@ open class MainActivity : Activity() {
                             false -> R.string.connection_protocol_support_tcp_only
                             null -> R.string.connection_protocol_support_udp_unknown
                         },
-                    )
-                    holder.detail.text = if (SubscriptionStore.isBuiltInSubscription(selectedSubscriptionId)) {
+                    )holder.detail.text = if (SubscriptionStore.isBuiltInSubscription(selectedSubscriptionId)) {
                         profile.type.uppercase(Locale.US)
                     } else {
                         getString(
@@ -5662,7 +5648,7 @@ open class MainActivity : Activity() {
             progressSection.visibility = if (testRunning || lastTestStatus != null) View.VISIBLE else View.GONE
 
             // Update progress bar
-            val progressPercent = if (lastTestTotal > 0) (lastTestCompleted * 100) / lastTestTotal else 0
+            val progressPercent = if (lastTestTotal > 0) (lastTestCompleted *100) / lastTestTotal else 0
             progressBar.progress = progressPercent
             progressBar.progressTintList = ColorStateList.valueOf(
                 when {
@@ -6774,8 +6760,7 @@ open class MainActivity : Activity() {
             typeface = WhiteDnsBodyBoldTypeface
             includeFontPadding = false
             gravity = Gravity.START
-            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-            textDirection = View.TEXT_DIRECTION_FIRST_STRONG
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALEtextDirection = View.TEXT_DIRECTION_FIRST_STRONG
         }
         val appListHeight = minOf(dp(520), resources.displayMetrics.heightPixels * 55 / 100)
         val appList = object : ListView(this) {
@@ -7649,8 +7634,7 @@ open class MainActivity : Activity() {
         var testId: String? = null
         var testSubscriptionId: String? = null
         var renderPending = false
-        fun choose(hop: ConnectionChainHop) {
-            dialog?.dismiss()
+        fun choose(hop: ConnectionChainHop) {dialog?.dismiss()
             updateConnectionChainSettings(connectionChainPreferenceStore.read().withHop(slot, hop))
         }
         fun issueText(issue: ConnectionChainCompatibilityIssue): String = getString(
@@ -7825,8 +7809,7 @@ open class MainActivity : Activity() {
                         setTextColor(TEAL)
                         isEnabled = !running
                         setOnClickListener { startTest(subscriptionId, group.map { it.profile }) }
-                    }, LinearLayout.LayoutParams(-2, -2))
-                }, 20)
+                    }, LinearLayout.LayoutParams(-2, -2))}, 20)
                 ordered.forEach { option ->
                     val ref = ConnectionChainProfileRef(subscriptionId, option.profile.fingerprint)
                     val issue = issues[ref]
@@ -8220,8 +8203,7 @@ open class MainActivity : Activity() {
         refreshActionButton.visibility = if (state == VpnState.Started) View.VISIBLE else View.INVISIBLE
         refreshActionButton.isEnabled = state == VpnState.Started
         refreshActionButton.contentDescription = getString(R.string.action_reconnect)
-        // Light green background with dark green text
-        val lightGreenBg = if (palette.isDark) withAlpha(0x3FBE90, 40) else withAlpha(0x007E50, 30)
+        // Light green background with dark green textval lightGreenBg = if (palette.isDark) withAlpha(0x3FBE90, 40) else withAlpha(0x007E50, 30)
         refreshActionButton.backgroundTintList = ColorStateList.valueOf(lightGreenBg)
         refreshActionButton.strokeColor = ColorStateList.valueOf(Color.TRANSPARENT)
         refreshActionButton.rippleColor = ColorStateList.valueOf(withAlpha(TEAL, 50))
