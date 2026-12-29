@@ -3495,28 +3495,58 @@ open class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
             maxWidthPx = dp(560)
-            setPadding(dp(22), dp(30), dp(22), dp(40))
+            setPadding(dp(22), dp(18), dp(22), dp(40))
+        }
+        val settingsIntro = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(104)
+            setPaddingRelative(dp(18), dp(18), dp(18), dp(18))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(22).toFloat()
+                setColor(palette.surfaceElevated2)
+                setStroke(dp(1), withAlpha(OUTLINE, if (palette.isDark) 190 else 220))
+            }
             addView(
-                TextView(this@MainActivity).apply {
-                    setText(R.string.settings_title)
-                    textSize = 32f
-                    typeface = WhiteDnsDisplayTypeface
-                    setTextColor(TEXT_PRIMARY)
-                    includeFontPadding = false
+                View(this@MainActivity).apply {
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(3).toFloat()
+                        setColor(TEAL)
+                    }
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 },
+                LinearLayout.LayoutParams(dp(4), dp(54)).apply { marginEnd = dp(14) },
             )
             addView(
-                TextView(this@MainActivity).apply {
-                    setText(R.string.settings_categories_description)
-                    textSize = 14f
-                    typeface = WhiteDnsBodyTypeface
-                    setTextColor(TEXT_SECONDARY)
-                    includeFontPadding = false
-                    setLineSpacing(dp(2).toFloat(), 1f)
+                LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+                    addView(
+                        TextView(this@MainActivity).apply {
+                            setText(R.string.settings_title)
+                            textSize = 28f
+                            typeface = WhiteDnsDisplayTypeface
+                            setTextColor(TEXT_PRIMARY)
+                            includeFontPadding = false
+                        },
+                    )
+                    addView(
+                        TextView(this@MainActivity).apply {
+                            setText(R.string.settings_categories_description)
+                            textSize = 14f
+                            typeface = WhiteDnsBodyTypeface
+                            setTextColor(TEXT_SECONDARY)
+                            includeFontPadding = false
+                            setLineSpacing(dp(2).toFloat(), 1f)
+                        },
+                        LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) },
+                    )
                 },
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) },
+                LinearLayout.LayoutParams(0, -2, 1f),
             )
         }
+        indexBody.addView(settingsIntro, LinearLayout.LayoutParams(-1, -2))
         engineSettingsNotice = engineSettingsNoticeView().also {
             indexBody.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
         }
@@ -3561,11 +3591,17 @@ open class MainActivity : Activity() {
                     orientation = LinearLayout.HORIZONTAL
                     layoutDirection = View.LAYOUT_DIRECTION_LOCALE
                     gravity = Gravity.CENTER_VERTICAL
-                    addView(backButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) })
+                    setPaddingRelative(dp(8), dp(8), dp(16), dp(8))
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(20).toFloat()
+                        setColor(palette.surfaceElevated2)
+                        setStroke(dp(1), withAlpha(OUTLINE, if (palette.isDark) 190 else 220))
+                    }
+                    addView(backButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(10) })
                     addView(
                         TextView(this@MainActivity).apply {
                             setText(titleRes)
-                            textSize = 24f
+                            textSize = 22f
                             typeface = WhiteDnsDisplayTypeface
                             setTextColor(TEXT_PRIMARY)
                             includeFontPadding = false
@@ -3578,7 +3614,7 @@ open class MainActivity : Activity() {
                 LinearLayout.LayoutParams(-1, -2),
             )
             advancedBody.addView(
-                View(this).apply { setBackgroundColor(OUTLINE) },
+                View(this).apply { setBackgroundColor(withAlpha(OUTLINE, 170)) },
                 LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(16) },
             )
             engineCategoryNotice = engineSettingsNoticeView().also {
@@ -3611,14 +3647,14 @@ open class MainActivity : Activity() {
                     orientation = LinearLayout.HORIZONTAL
                     layoutDirection = View.LAYOUT_DIRECTION_LOCALE
                     gravity = Gravity.CENTER_VERTICAL
-                    minimumHeight = dp(88)
-                    setPaddingRelative(dp(18), dp(16), dp(16), dp(16))
+                    minimumHeight = dp(92)
+                    setPaddingRelative(dp(16), dp(14), dp(14), dp(14))
                     background = RippleDrawable(
-                        ColorStateList.valueOf(withAlpha(TEAL, 30)),
+                        ColorStateList.valueOf(withAlpha(TEAL, if (palette.isDark) 36 else 28)),
                         GradientDrawable().apply {
-                            cornerRadius = dp(20).toFloat()
+                            cornerRadius = dp(18).toFloat()
                             setColor(palette.surfaceElevated2)
-                            setStroke(dp(1), withAlpha(OUTLINE, if (palette.isDark) 190 else 220))
+                            setStroke(dp(1), withAlpha(OUTLINE, if (palette.isDark) 180 else 220))
                         },
                         null,
                     )
@@ -3630,6 +3666,16 @@ open class MainActivity : Activity() {
                         showCategory(titleRes, content)
                         onOpen?.invoke()
                     }
+                    addView(
+                        View(this@MainActivity).apply {
+                            background = GradientDrawable().apply {
+                                cornerRadius = dp(2).toFloat()
+                                setColor(withAlpha(TEAL, if (palette.isDark) 220 else 190))
+                            }
+                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        },
+                        LinearLayout.LayoutParams(dp(4), dp(40)).apply { marginEnd = dp(12) },
+                    )
                     addView(
                         LinearLayout(this@MainActivity).apply {
                             orientation = LinearLayout.VERTICAL
@@ -3651,8 +3697,9 @@ open class MainActivity : Activity() {
                                     setTextColor(TEXT_SECONDARY)
                                     includeFontPadding = false
                                     maxLines = 2
+                                    setLineSpacing(dp(1).toFloat(), 1f)
                                 },
-                                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) },
+                                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) },
                             )
                         },
                         LinearLayout.LayoutParams(0, -2, 1f),
@@ -3666,14 +3713,19 @@ open class MainActivity : Activity() {
                     addView(
                         TextView(this@MainActivity).apply {
                             setText(R.string.chevron_forward)
-                            textSize = 22f
+                            textSize = 20f
                             typeface = WhiteDnsBodyBoldTypeface
                             setTextColor(TEAL)
                             includeFontPadding = false
+                            gravity = Gravity.CENTER
                             layoutDirection = View.LAYOUT_DIRECTION_LTR
                             textDirection = View.TEXT_DIRECTION_LTR
+                            background = GradientDrawable().apply {
+                                shape = GradientDrawable.OVAL
+                                setColor(withAlpha(TEAL, if (palette.isDark) 34 else 22))
+                            }
                         },
-                        LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12) },
+                        LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginStart = dp(8) },
                     )
                 },
                 LinearLayout.LayoutParams(-1, -2),
@@ -3739,59 +3791,56 @@ open class MainActivity : Activity() {
             R.string.settings_category_system_detail,
             systemSettings,
         )
-        categoriesPanel.addView(
+        val maintenancePanel = advancedSettingsPanel().apply {
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+        }
+        maintenancePanel.addView(
             MaterialButton(this).apply {
                 setText(R.string.connection_repair_title)
                 setAllCaps(false)
-                textSize = 16f
+                textSize = 15f
                 typeface = WhiteDnsBodyBoldTypeface
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                minHeight = dp(64)
+                minHeight = dp(56)
                 insetTop = 0
                 insetBottom = 0
-                cornerRadius = 0
-                backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
-                rippleColor = ColorStateList.valueOf(withAlpha(TEAL, 24))
+                cornerRadius = dp(14)
+                strokeWidth = dp(1)
+                strokeColor = ColorStateList.valueOf(withAlpha(TEAL, if (palette.isDark) 110 else 90))
+                backgroundTintList = ColorStateList.valueOf(withAlpha(TEAL, if (palette.isDark) 22 else 12))
+                rippleColor = ColorStateList.valueOf(withAlpha(TEAL, 30))
                 setTextColor(TEAL)
                 elevation = 0f
                 stateListAnimator = null
                 setOnClickListener { showRepairConnectionDialog() }
             },
-            LinearLayout.LayoutParams(-1, dp(64)),
+            LinearLayout.LayoutParams(-1, dp(56)),
         )
-        categoriesPanel.addView(
-            View(this).apply { setBackgroundColor(withAlpha(OUTLINE, 150)) },
-            LinearLayout.LayoutParams(-1, dp(1)).apply {
-                marginStart = dp(16)
-                marginEnd = dp(16)
-            },
-        )
-        categoriesPanel.addView(
+        maintenancePanel.addView(
             MaterialButton(this).apply {
                 setText(R.string.settings_reset)
                 setAllCaps(false)
-                textSize = 16f
+                textSize = 15f
                 typeface = WhiteDnsBodyBoldTypeface
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                minHeight = dp(64)
+                minHeight = dp(56)
                 insetTop = 0
                 insetBottom = 0
-                cornerRadius = 0
-                backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
-                rippleColor = ColorStateList.valueOf(withAlpha(ERROR, 24))
+                cornerRadius = dp(14)
+                strokeWidth = dp(1)
+                strokeColor = ColorStateList.valueOf(withAlpha(ERROR, if (palette.isDark) 110 else 90))
+                backgroundTintList = ColorStateList.valueOf(withAlpha(ERROR, if (palette.isDark) 20 else 10))
+                rippleColor = ColorStateList.valueOf(withAlpha(ERROR, 28))
                 setTextColor(ERROR)
                 elevation = 0f
                 stateListAnimator = null
                 setOnClickListener { showResetSettingsDialog() }
             },
-            LinearLayout.LayoutParams(-1, dp(64)),
+            LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(8) },
         )
         categoriesPanel.addView(
-            View(this).apply { setBackgroundColor(withAlpha(OUTLINE, 150)) },
-            LinearLayout.LayoutParams(-1, dp(1)).apply {
-                marginStart = dp(16)
-                marginEnd = dp(16)
-            },
+            maintenancePanel,
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) },
         )
         updateSettingsBadge = TextView(this).apply {
             setText(R.string.update_badge)
