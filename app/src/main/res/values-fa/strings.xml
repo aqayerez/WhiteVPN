@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">اتصال یا قطع اتصال WhiteVPN از صفحهٔ اصلی</string>
+    <string name="widget_description">اتصال یا قطع اتصال RezVpN از صفحهٔ اصلی</string>
     <string name="widget_connect">اتصال</string>
     <string name="widget_disconnected">قطع اتصال</string>
-    <string name="widget_open_app">باز کردن WhiteVPN</string>
-    <string name="app_name">WhiteVPN</string>
+    <string name="widget_open_app">باز کردن RezVpN</string>
+    <string name="app_name">RezVpN</string>
     <string name="notification_channel_vpn">اتصال VPN</string>
-    <string name="notification_title">WhiteVPN</string>
+    <string name="notification_title">RezVpN</string>
     <string name="notification_starting">در حال اتصال</string>
     <string name="notification_connected">متصل</string>
     <string name="notification_connected_public">متصل با سرورهای عمومی</string>
