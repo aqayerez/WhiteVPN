@@ -620,18 +620,31 @@ open class MainActivity : Activity() {
         val content = MaxWidthLinearLayout(this).apply {
             maxWidthPx = dp(520)
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(34), dp(24), dp(40))
+            setPadding(dp(22), dp(26), dp(22), dp(40))
         }
-        val subscriptionsHeaderCopy = LinearLayout(this).apply {
+        val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+            setPaddingRelative(dp(20), dp(20), dp(20), dp(20))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    withAlpha(TEAL, if (palette.isDark) 30 else 17),
+                    palette.surfaceElevated2,
+                ),
+            ).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), withAlpha(TEAL, if (palette.isDark) 105 else 76))
+            }
             addView(TextView(this@MainActivity).apply {
                 setText(R.string.subscriptions_title)
-                textSize = 28f
+                textSize = 27f
                 typeface = WhiteDnsDisplayTypeface
                 setTextColor(TEXT_PRIMARY)
                 includeFontPadding = false
                 gravity = Gravity.START
+                layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+                textDirection = View.TEXT_DIRECTION_LOCALE
             })
             addView(
                 TextView(this@MainActivity).apply {
@@ -641,59 +654,40 @@ open class MainActivity : Activity() {
                     setTextColor(TEXT_SECONDARY)
                     includeFontPadding = false
                     gravity = Gravity.START
+                    layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+                    textDirection = View.TEXT_DIRECTION_LOCALE
                 },
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) },
             )
         }
+        content.addView(header, LinearLayout.LayoutParams(-1, -2))
         val addSubscriptionButton = MaterialButton(this).apply {
             setText(R.string.subscription_add)
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
             textDirection = View.TEXT_DIRECTION_LOCALE
             setAllCaps(false)
-            textSize = 12f
+            textSize = 15f
             typeface = WhiteDnsBodyBoldTypeface
             isSingleLine = true
-            setPadding(dp(8), 0, dp(8), 0)
             minWidth = 0
+            minHeight = dp(52)
             insetTop = 0
             insetBottom = 0
-            cornerRadius = dp(8)
-            backgroundTintList = ColorStateList.valueOf(SURFACE)
-            strokeWidth = dp(1)
-            strokeColor = ColorStateList.valueOf(TEAL)
-            rippleColor = ColorStateList.valueOf(withAlpha(TEAL, 24))
-            setTextColor(TEAL)
+            cornerRadius = dp(16)
+            backgroundTintList = ColorStateList.valueOf(TEAL)
+            strokeWidth = 0
+            rippleColor = ColorStateList.valueOf(withAlpha(palette.onAccent, 30))
+            setTextColor(palette.onAccent)
             setOnClickListener { showAddSubscriptionMenu(this) }
         }
-        val compactHeader = resources.configuration.screenWidthDp < 360
-        content.addView(LinearLayout(this).apply {
-            orientation = if (compactHeader) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-            gravity = if (compactHeader) Gravity.START else Gravity.CENTER_VERTICAL
-            if (compactHeader) {
-                addView(
-                    subscriptionsHeaderCopy,
-                    LinearLayout.LayoutParams(-1, -2),
-                )
-                addView(
-                    addSubscriptionButton,
-                    LinearLayout.LayoutParams(-2, dp(44)).apply { topMargin = dp(16) },
-                )
-            } else {
-                addView(
-                    subscriptionsHeaderCopy,
-                    LinearLayout.LayoutParams(0, -2, 1f),
-                )
-                addView(
-                    addSubscriptionButton,
-                    LinearLayout.LayoutParams(dp(84), dp(44)).apply { marginStart = dp(16) },
-                )
-            }
-        })
+        content.addView(
+            addSubscriptionButton,
+            LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(14) },
+        )
         subscriptionsList = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        content.addView(subscriptionsList, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
+        content.addView(subscriptionsList, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(22) })
         scroll.addView(content, ViewGroup.LayoutParams(-1, -2))
         renderSubscriptions()
         return scroll
@@ -825,9 +819,9 @@ open class MainActivity : Activity() {
         orientation = LinearLayout.VERTICAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
         gravity = Gravity.START
-        minimumHeight = dp(136)
-        setPaddingRelative(dp(18), dp(16), dp(18), dp(16))
-        elevation = if (selected) dp(2).toFloat() else 0f
+        minimumHeight = dp(152)
+        setPaddingRelative(dp(18), dp(18), dp(18), dp(18))
+        elevation = if (selected) dp(3).toFloat() else 0f
         val selectAction = actions.firstOrNull { it.first == R.string.subscription_action_select }
         val overflowActions = actions.filterNot { it.first == R.string.subscription_action_select }
         val canSelect = selectAction != null && !selected
@@ -844,16 +838,16 @@ open class MainActivity : Activity() {
                     palette.surfaceElevated2,
                 ),
             ).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), withAlpha(TEAL, if (palette.isDark) 175 else 145))
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), withAlpha(TEAL, if (palette.isDark) 190 else 164))
             }
         } else {
             RippleDrawable(
                 ColorStateList.valueOf(withAlpha(TEAL, 28)),
                 GradientDrawable().apply {
-                    cornerRadius = dp(22).toFloat()
+                    cornerRadius = dp(24).toFloat()
                     setColor(palette.surfaceElevated2)
-                    setStroke(dp(1), withAlpha(OUTLINE, if (palette.isDark) 185 else 220))
+                    setStroke(dp(1), withAlpha(OUTLINE, if (palette.isDark) 150 else 185))
                 },
                 null,
             )
@@ -950,11 +944,13 @@ open class MainActivity : Activity() {
             minimumHeight = dp(48)
             insetTop = 0
             insetBottom = 0
-            cornerRadius = dp(8)
+            cornerRadius = dp(14)
             setPaddingRelative(dp(12), 0, dp(12), 0)
-            backgroundTintList = ColorStateList.valueOf(palette.surfaceElevated2)
+            backgroundTintList = ColorStateList.valueOf(
+                if (accent) withAlpha(TEAL, if (palette.isDark) 48 else 18) else palette.surfaceElevated2,
+            )
             strokeWidth = dp(1)
-            strokeColor = ColorStateList.valueOf(if (accent) withAlpha(TEAL, 150) else OUTLINE)
+            strokeColor = ColorStateList.valueOf(if (accent) withAlpha(TEAL, 165) else OUTLINE)
             rippleColor = ColorStateList.valueOf(withAlpha(TEAL, 26))
             setTextColor(if (accent) TEAL else TEXT_PRIMARY)
             setOnClickListener(action)
@@ -970,7 +966,7 @@ open class MainActivity : Activity() {
                         iconRes = R.drawable.ic_connection_test,
                         accent = true,
                     ) { onTestConnections() },
-                    LinearLayout.LayoutParams(0, dp(48), 1f),
+                    LinearLayout.LayoutParams(0, dp(48), 1.2f),
                 )
                 addView(
                     actionButton(
@@ -1139,7 +1135,9 @@ open class MainActivity : Activity() {
             val input = TextInputEditText(this).apply {
                 setSingleLine(true)
                 background = null
-                setPaddingRelative(dp(16), dp(12), dp(16), dp(12))
+                layoutDirection = if (ltr) View.LAYOUT_DIRECTION_LTR else View.LAYOUT_DIRECTION_LOCALE
+                textDirection = if (ltr) View.TEXT_DIRECTION_LTR else View.TEXT_DIRECTION_FIRST_STRONG
+                setPaddingRelative(dp(16), dp(14), dp(16), dp(14))
                 setTextColor(TEXT_PRIMARY)
                 setHintTextColor(TEXT_SECONDARY)
                 if (numeric) inputType = InputType.TYPE_CLASS_NUMBER
@@ -1156,7 +1154,7 @@ open class MainActivity : Activity() {
                 boxBackgroundColor = withAlpha(SURFACE, if (palette.isDark) 232 else 246)
                 boxStrokeColor = TEAL
                 defaultHintTextColor = ColorStateList.valueOf(TEXT_SECONDARY)
-                setBoxCornerRadii(dp(8).toFloat(), dp(8).toFloat(), dp(8).toFloat(), dp(8).toFloat())
+                setBoxCornerRadii(dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat())
                 addView(input)
             }
         }
@@ -1170,9 +1168,14 @@ open class MainActivity : Activity() {
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-            setPadding(dp(20), dp(8), dp(20), 0)
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(palette.surfaceElevated2)
+                setStroke(dp(1), OUTLINE)
+            }
             addView(nameLayout, LinearLayout.LayoutParams(-1, -2))
-            addView(serverLayout, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+            addView(serverLayout, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
             addView(portLayout, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
             addView(
                 advancedToggleRow(
@@ -1185,7 +1188,11 @@ open class MainActivity : Activity() {
         }
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.warp_edit_title)
-            .setView(ScrollView(this).apply { addView(body) })
+            .setView(ScrollView(this).apply {
+                isFillViewport = false
+                clipToPadding = false
+                addView(body, ViewGroup.LayoutParams(-1, -2))
+            })
             .setNegativeButton(R.string.split_tunnel_cancel, null)
             .setNeutralButton(R.string.warp_advanced) { _, _ -> showSubscriptionDialog(item) }
             .setPositiveButton(R.string.split_tunnel_save, null)
@@ -1227,8 +1234,10 @@ open class MainActivity : Activity() {
     ) {
         val nameInput = TextInputEditText(this).apply {
             setSingleLine(true)
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+            textDirection = View.TEXT_DIRECTION_FIRST_STRONG
             background = null
-            setPaddingRelative(dp(16), dp(12), dp(16), dp(12))
+            setPaddingRelative(dp(16), dp(14), dp(16), dp(14))
             setTextColor(TEXT_PRIMARY)
             setHintTextColor(TEXT_SECONDARY)
             setText(existing?.name ?: initialName)
@@ -1239,7 +1248,7 @@ open class MainActivity : Activity() {
             boxBackgroundColor = withAlpha(SURFACE, if (palette.isDark) 232 else 246)
             boxStrokeColor = TEAL
             defaultHintTextColor = ColorStateList.valueOf(TEXT_SECONDARY)
-            setBoxCornerRadii(dp(8).toFloat(), dp(8).toFloat(), dp(8).toFloat(), dp(8).toFloat())
+            setBoxCornerRadii(dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat())
             addView(nameInput)
         }
         val sourceInput = TextInputEditText(this).apply {
@@ -1249,7 +1258,7 @@ open class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             textDirection = View.TEXT_DIRECTION_LTR
             background = null
-            setPaddingRelative(dp(16), dp(12), dp(16), dp(12))
+            setPaddingRelative(dp(16), dp(14), dp(16), dp(14))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             setTextColor(TEXT_PRIMARY)
             setHintTextColor(TEXT_SECONDARY)
@@ -1263,14 +1272,20 @@ open class MainActivity : Activity() {
             boxStrokeColor = TEAL
             defaultHintTextColor = ColorStateList.valueOf(TEXT_SECONDARY)
             setHelperTextColor(ColorStateList.valueOf(TEXT_SECONDARY))
-            setBoxCornerRadii(dp(8).toFloat(), dp(8).toFloat(), dp(8).toFloat(), dp(8).toFloat())
+            setBoxCornerRadii(dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat())
             addView(sourceInput)
         }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(8), dp(20), dp(4))
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(palette.surfaceElevated2)
+                setStroke(dp(1), OUTLINE)
+            }
             addView(nameLayout, LinearLayout.LayoutParams(-1, -2))
-            addView(sourceLayout, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+            addView(sourceLayout, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
         }
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(
@@ -1280,7 +1295,11 @@ open class MainActivity : Activity() {
                     R.string.subscription_edit_title
                 },
             )
-            .setView(body)
+            .setView(ScrollView(this).apply {
+                isFillViewport = false
+                clipToPadding = false
+                addView(body, ViewGroup.LayoutParams(-1, -2))
+            })
             .setNegativeButton(R.string.split_tunnel_cancel, null)
             .setPositiveButton(
                 if (existing == null) R.string.subscription_add else R.string.split_tunnel_save,
@@ -1398,9 +1417,29 @@ open class MainActivity : Activity() {
     }
 
     private fun confirmDeleteSubscription(item: UserSubscription) {
+        val warning = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(withAlpha(ERROR, if (palette.isDark) 38 else 16))
+                setStroke(dp(1), withAlpha(ERROR, if (palette.isDark) 118 else 92))
+            }
+            addView(TextView(this@MainActivity).apply {
+                setText(R.string.subscription_delete_message)
+                textSize = 14f
+                typeface = WhiteDnsBodyTypeface
+                setTextColor(TEXT_PRIMARY)
+                includeFontPadding = false
+                gravity = Gravity.START
+                layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+                textDirection = View.TEXT_DIRECTION_LOCALE
+            })
+        }
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(getString(R.string.subscription_delete_title, item.name))
-            .setMessage(R.string.subscription_delete_message)
+            .setView(warning)
             .setNegativeButton(R.string.split_tunnel_cancel, null)
             .setPositiveButton(R.string.subscription_action_delete) { _, _ ->
                 userSubscriptionManager.delete(item.id)
