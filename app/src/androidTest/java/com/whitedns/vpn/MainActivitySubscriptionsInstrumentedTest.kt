@@ -18,6 +18,7 @@ import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.google.android.material.tabs.TabLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -26,6 +27,7 @@ import org.hamcrest.Description
 import org.hamcrest.Matcher
 import org.hamcrest.TypeSafeMatcher
 import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.startsWith
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -119,8 +121,16 @@ class MainActivitySubscriptionsInstrumentedTest {
                 ),
             ).perform(click())
             onView(withText(R.string.subscriptions_description)).check(matches(isDisplayed()))
-            onView(allOf(withText("WhiteVPN Private"), withinCard("WhiteVPN Private")))
-                .perform(scrollTo()).check(matches(isDisplayed()))
+            val defaultNameRes = if (
+                SubscriptionStore.DEFAULT_SUBSCRIPTION_ID == SubscriptionStore.PUBLIC_SUBSCRIPTION_ID
+            ) {
+                R.string.subscription_public_name
+            } else {
+                R.string.subscription_private_name
+            }
+            onView(withContentDescription(startsWith("${context.getString(defaultNameRes)}, ")))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
 
             onView(withText(R.string.subscription_add)).perform(scrollTo(), click())
             onView(withText(R.string.subscription_from_clipboard)).perform(click())
@@ -155,7 +165,7 @@ class MainActivitySubscriptionsInstrumentedTest {
         var lastMissing: NoMatchingViewException? = null
         while (android.os.SystemClock.uptimeMillis() < deadline) {
             try {
-                onView(allOf(withText(name), withinCard(name)))
+                onView(withContentDescription(startsWith("$name, ")))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
                 return
