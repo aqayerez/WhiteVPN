@@ -41,11 +41,13 @@ tap_visible_label() {
     dump_ui
     coords=$(python3 - "$pattern" screenshots/window.xml <<'PY'
 import re, sys, xml.etree.ElementTree as ET
-pattern = re.compile(sys.argv[1])
+def normalize(value):
+    return re.sub(r'[\u200c\u200d\u0640]', '', value)
+pattern = re.compile(normalize(sys.argv[1]))
 root = ET.parse(sys.argv[2]).getroot()
 parent = {id(child): node for node in root.iter('node') for child in node}
 for node in root.iter('node'):
-    if not any(pattern.fullmatch(node.get(k, '')) for k in ('text', 'content-desc')):
+    if not any(pattern.fullmatch(normalize(node.get(k, ''))) for k in ('text', 'content-desc')):
         continue
     candidate = node
     while candidate is not None and candidate.get('clickable') != 'true':
