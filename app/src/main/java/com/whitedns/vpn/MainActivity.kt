@@ -1739,7 +1739,7 @@ open class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL or Gravity.START
             setPadding(0, dp(4), 0, dp(4))
             addView(TextView(this@MainActivity).apply {
-                text = "WhiteVPN"
+                text = getString(R.string.app_name)
                 textSize = 24f
                 typeface = WhiteDnsDisplayTypeface
                 setTextColor(TEXT_PRIMARY)
