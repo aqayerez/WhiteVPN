@@ -204,21 +204,36 @@ jobs:
             set -eu
             vpn_package=com.rezavpn
             ./gradlew -PfirebaseFreeDebug=true installDebug
+
+            # Run the instrumented tests first. Their normal setup accepts the policy
+            # only in this disposable emulator, as a test fixture.
+            test_status=0
+            ./gradlew -PfirebaseFreeDebug=true connectedDebugAndroidTest || test_status=$?
+
+            # Capture the real app after the test fixture has moved past onboarding.
+            adb shell am force-stop "$vpn_package"
             adb shell am start -W -n com.rezavpn/com.whitedns.vpn.MainActivity
-            sleep 30
             mkdir -p screenshots
-            adb exec-out screencap -p > screenshots/rezvpn-emulator.png
-            adb shell uiautomator dump /sdcard/window.xml >/dev/null || true
-            adb pull /sdcard/window.xml screenshots/window.xml || true
-            test -s screenshots/rezvpn-emulator.png
-            adb shell appops set "$vpn_package" ACTIVATE_VPN allow
-            appop_state=$(adb shell appops get "$vpn_package" ACTIVATE_VPN)
-            printf '%s\n' "$appop_state"
-            printf '%s\n' "$appop_state" | grep -F 'ACTIVATE_VPN: allow' >/dev/null || {
-              echo "ACTIVATE_VPN was not enabled for app package $vpn_package" >&2
+            for attempt in $(seq 1 20); do
+              adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+              adb pull /sdcard/window.xml screenshots/window.xml >/dev/null 2>&1 || true
+              if grep -F 'RezVpN' screenshots/window.xml >/dev/null 2>&1 && ! grep -F 'resource-id="com.rezavpn:id/alertTitle"' screenshots/window.xml >/dev/null 2>&1; then
+                break
+              fi
+              sleep 2
+            done
+            test -s screenshots/window.xml
+            grep -F 'RezVpN' screenshots/window.xml >/dev/null || {
+              echo 'The RezVpN home screen was not found in the emulator UI hierarchy.' >&2
               exit 1
             }
-            ./gradlew -PfirebaseFreeDebug=true connectedDebugAndroidTest
+            if grep -F 'resource-id="com.rezavpn:id/alertTitle"' screenshots/window.xml >/dev/null; then
+              echo 'A dialog still covers the RezVpN screen; refusing to label it a usable screenshot.' >&2
+              exit 1
+            fi
+            adb exec-out screencap -p > screenshots/rezvpn-emulator.png
+            test -s screenshots/rezvpn-emulator.png
+            exit "$test_status"
 
       - name: Upload emulator screenshot
         if: always()
