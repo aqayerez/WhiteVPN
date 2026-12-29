@@ -83,66 +83,66 @@ data class WhiteDnsPalette(
 object WhiteDnsDesignTokens {
     private val Light = WhiteDnsPalette(
         isDark = false,
-        background = 0xFFF1F9F5.toInt(),
-        surface = 0xFFF8FDFB.toInt(),
-        surfaceElevated1 = 0xFFECF6F1.toInt(),
-        surfaceElevated2 = 0xFFE0EDE7.toInt(),
-        surfaceVariant = 0xFFD3E2DB.toInt(),
-        textPrimary = 0xFF0A1410.toInt(),
-        textSecondary = 0xFF495650.toInt(),
-        textTertiary = 0xFF717E78.toInt(),
-        neutral = 0xFF394640.toInt(),
-        outline = 0xFFB9C8C1.toInt(),
-        teal = 0xFF007E50.toInt(),
-        amber = 0xFFD08B00.toInt(),
-        red = 0xFFCF4040.toInt(),
-        onAccent = 0xFFF4FAF7.toInt(),
-        onProminent = 0xFFF4FAF7.toInt(),
-        onStateFill = 0xFFF4FAF7.toInt(),
-        brandPillBackground = 0xFFD6EFE3.toInt(),
-        brandPillOutline = 0xFF73B598.toInt(),
-        amberTrack = 0xFFFCE4C4.toInt(),
-        redTrack = 0xFFFFDEDB.toInt(),
-        idleRing = 0xFF97AAA1.toInt(),
-        majorTick = 0xFF738D81.toInt(),
-        tealGradientStart = 0xFF007E50.toInt(),
-        tealGradientEnd = 0xFF4BAE87.toInt(),
-        amberGradientStart = 0xFFE8AA4E.toInt(),
-        amberGradientEnd = 0xFFC37F00.toInt(),
-        redGradientStart = 0xFFE97871.toInt(),
-        redGradientEnd = 0xFFCF4040.toInt(),
+        background = 0xFFF3F7FB.toInt(),
+        surface = 0xFFFCFEFF.toInt(),
+        surfaceElevated1 = 0xFFEAF2F8.toInt(),
+        surfaceElevated2 = 0xFFDCE9F2.toInt(),
+        surfaceVariant = 0xFFCCDBE7.toInt(),
+        textPrimary = 0xFF10212B.toInt(),
+        textSecondary = 0xFF465B68.toInt(),
+        textTertiary = 0xFF667C89.toInt(),
+        neutral = 0xFF3C5664.toInt(),
+        outline = 0xFFB7C8D4.toInt(),
+        teal = 0xFF006B70.toInt(),
+        amber = 0xFFA85F00.toInt(),
+        red = 0xFFB3343D.toInt(),
+        onAccent = 0xFFF7FCFF.toInt(),
+        onProminent = 0xFFF7FCFF.toInt(),
+        onStateFill = 0xFFF7FCFF.toInt(),
+        brandPillBackground = 0xFFD5F1EE.toInt(),
+        brandPillOutline = 0xFF70B8B3.toInt(),
+        amberTrack = 0xFFFFE9CE.toInt(),
+        redTrack = 0xFFFFE0E1.toInt(),
+        idleRing = 0xFF9BAFB9.toInt(),
+        majorTick = 0xFF718B98.toInt(),
+        tealGradientStart = 0xFF006B70.toInt(),
+        tealGradientEnd = 0xFF299CAE.toInt(),
+        amberGradientStart = 0xFFB97515.toInt(),
+        amberGradientEnd = 0xFF985600.toInt(),
+        redGradientStart = 0xFFD95B60.toInt(),
+        redGradientEnd = 0xFFB3343D.toInt(),
     )
 
     private val Dark = WhiteDnsPalette(
         isDark = true,
-        background = 0xFF050E09.toInt(),
-        surface = 0xFF09140F.toInt(),
-        surfaceElevated1 = 0xFF0F1B16.toInt(),
-        surfaceElevated2 = 0xFF15231D.toInt(),
-        surfaceVariant = 0xFF1B2A23.toInt(),
-        textPrimary = 0xFFE4EEE9.toInt(),
-        textSecondary = 0xFF9BA8A2.toInt(),
-        textTertiary = 0xFF717E78.toInt(),
-        neutral = 0xFF89968F.toInt(),
-        outline = 0xFF273730.toInt(),
-        teal = 0xFF3FBE90.toInt(),
-        amber = 0xFFE8AA4E.toInt(),
-        red = 0xFFF07F77.toInt(),
-        onAccent = 0xFF02130C.toInt(),
-        onProminent = 0xFF020705.toInt(),
-        onStateFill = 0xFFF4FAF7.toInt(),
-        brandPillBackground = 0xFF09251A.toInt(),
-        brandPillOutline = 0xFF1F634A.toInt(),
-        amberTrack = 0xFF3F2903.toInt(),
-        redTrack = 0xFF442321.toInt(),
-        idleRing = 0xFF273730.toInt(),
-        majorTick = 0xFF3B5348.toInt(),
-        tealGradientStart = 0xFF3FBE90.toInt(),
-        tealGradientEnd = 0xFF71CDA7.toInt(),
-        amberGradientStart = 0xFFF0B96B.toInt(),
-        amberGradientEnd = 0xFFD99A35.toInt(),
-        redGradientStart = 0xFFFF9E96.toInt(),
-        redGradientEnd = 0xFFF07F77.toInt(),
+        background = 0xFF08131A.toInt(),
+        surface = 0xFF0D1B24.toInt(),
+        surfaceElevated1 = 0xFF132630.toInt(),
+        surfaceElevated2 = 0xFF1C3440.toInt(),
+        surfaceVariant = 0xFF25414E.toInt(),
+        textPrimary = 0xFFE8F2F7.toInt(),
+        textSecondary = 0xFFA9BBC5.toInt(),
+        textTertiary = 0xFF8197A3.toInt(),
+        neutral = 0xFF9BB0BA.toInt(),
+        outline = 0xFF314854.toInt(),
+        teal = 0xFF50D0C2.toInt(),
+        amber = 0xFFFFBE65.toInt(),
+        red = 0xFFFF817D.toInt(),
+        onAccent = 0xFF06252C.toInt(),
+        onProminent = 0xFF06151B.toInt(),
+        onStateFill = 0xFF061A22.toInt(),
+        brandPillBackground = 0xFF103A3C.toInt(),
+        brandPillOutline = 0xFF287A78.toInt(),
+        amberTrack = 0xFF402A12.toInt(),
+        redTrack = 0xFF452328.toInt(),
+        idleRing = 0xFF314854.toInt(),
+        majorTick = 0xFF456675.toInt(),
+        tealGradientStart = 0xFF50D0C2.toInt(),
+        tealGradientEnd = 0xFF65B9F0.toInt(),
+        amberGradientStart = 0xFFFFC875.toInt(),
+        amberGradientEnd = 0xFFE9A54C.toInt(),
+        redGradientStart = 0xFFFF9A91.toInt(),
+        redGradientEnd = 0xFFE76570.toInt(),
     )
 
     fun palette(isNight: Boolean): WhiteDnsPalette = if (isNight) Dark else Light
@@ -463,6 +463,7 @@ class DashboardDataRowView(context: Context) : LinearLayout(context) {
     private var currentLabel = ""
     private val labelText = TextView(context).apply {
         textSize = 12f
+        letterSpacing = 0.035f
         typeface = WhiteDnsBodyTypeface
         setTextColor(palette.textSecondary)
         includeFontPadding = false
@@ -498,18 +499,24 @@ class DashboardDataRowView(context: Context) : LinearLayout(context) {
         orientation = HORIZONTAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
         gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(48)
-        setPadding(dp(16), dp(12), dp(16), dp(12))
-        // Rounded ripple effect to match container
+        minimumHeight = dp(52)
+        setPadding(dp(14), dp(12), dp(14), dp(12))
+        // A softly raised field with a matching ripple keeps interactive rows legible in both themes.
+        val rowShape = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = dp(18).toFloat()
+            setColor(palette.surfaceElevated1)
+            setStroke(dp(1), (palette.outline and 0x00FFFFFF) or (0x90 shl 24))
+        }
         val rippleMask = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-            cornerRadius = dp(22).toFloat()
+            cornerRadius = dp(18).toFloat()
             setColor(android.graphics.Color.WHITE)
         }
         val rippleColor = android.content.res.ColorStateList.valueOf(
             (palette.teal and 0x00FFFFFF) or (0x20 shl 24)  // 12% opacity
         )
-        background = android.graphics.drawable.RippleDrawable(rippleColor, null, rippleMask)
+        background = android.graphics.drawable.RippleDrawable(rippleColor, rowShape, rippleMask)
         // Label on left
         addView(
             labelText,
@@ -532,7 +539,7 @@ class DashboardDataRowView(context: Context) : LinearLayout(context) {
 
     fun setRow(label: String, value: CharSequence) {
         currentLabel = label
-        labelText.text = if (minimalHomeStyle) label else label.uppercase()
+        labelText.text = if (minimalHomeStyle) label else label.uppercase(Locale.ROOT)
         setValue(value)
     }
 
@@ -542,7 +549,7 @@ class DashboardDataRowView(context: Context) : LinearLayout(context) {
 
     fun setLabel(label: String) {
         currentLabel = label
-        labelText.text = if (minimalHomeStyle) label else label.uppercase()
+        labelText.text = if (minimalHomeStyle) label else label.uppercase(Locale.ROOT)
     }
 
     /** Applies the calmer title case and spacing used by the home dashboard only. */
@@ -551,6 +558,7 @@ class DashboardDataRowView(context: Context) : LinearLayout(context) {
         minimalHomeStyle = true
         labelText.text = currentLabel
         labelText.textSize = 13f
+        labelText.letterSpacing = 0f
         valueText.textSize = 15f
         setPadding(dp(16), dp(14), dp(16), dp(14))
     }

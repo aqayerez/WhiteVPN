@@ -159,7 +159,7 @@ internal class SavedProfilesUi(private val activity: Activity, private val engin
         val selectedSubscription = store.readSelectedSubscriptionId()
         fun count(n: Int) = activity.resources.getQuantityString(R.plurals.connection_count, n, n)
         fun add(card: View) {
-            list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { if (list.childCount > 0) topMargin = dp(8) })
+            list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { if (list.childCount > 0) topMargin = dp(12) })
         }
         fun subscriptionActions(id: String, options: List<Pair<Int, () -> Unit>>): List<Pair<Int, () -> Unit>> {
             val location = if (selectedEngine == null && selectedSubscription == id)
@@ -226,8 +226,8 @@ internal class SavedProfilesUi(private val activity: Activity, private val engin
         orientation = LinearLayout.VERTICAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
         gravity = Gravity.START
-        minimumHeight = dp(112)
-        setPaddingRelative(dp(16), dp(12), dp(16), dp(12))
+        minimumHeight = dp(126)
+        setPaddingRelative(dp(18), dp(16), dp(18), dp(16))
         elevation = 0f
         val selectAction = actions.firstOrNull { it.first == R.string.subscription_action_select }
         val overflowActions = actions.filterNot { it.first == R.string.subscription_action_select }
@@ -238,11 +238,11 @@ internal class SavedProfilesUi(private val activity: Activity, private val engin
             if (selected) R.string.subscription_selected_badge else R.string.subscription_action_select,
         )}"
         background = if (selected) {
-            glassSurfaceDrawable(radiusDp = 12, highlighted = true)
+            glassSurfaceDrawable(radiusDp = 20, highlighted = true)
         } else {
             RippleDrawable(
                 ColorStateList.valueOf(withAlpha(TEAL, 28)),
-                glassSurfaceDrawable(radiusDp = 12),
+                glassSurfaceDrawable(radiusDp = 20),
                 null,
             )
         }
@@ -250,6 +250,15 @@ internal class SavedProfilesUi(private val activity: Activity, private val engin
         if (canSelect) {
             setOnClickListener { selectAction?.second?.invoke() }
         }
+
+        addView(View(activity).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = dp(3).toFloat()
+                setColor(withAlpha(TEAL, if (selected) 210 else 105))
+            }
+            contentDescription = null
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(if (selected) 34 else 22), dp(4)).apply { bottomMargin = dp(12) })
 
         addView(
             LinearLayout(activity).apply {
@@ -259,7 +268,7 @@ internal class SavedProfilesUi(private val activity: Activity, private val engin
                 addView(
                     TextView(activity).apply {
                         text = title
-                        textSize = 16f
+                        textSize = 17f
                         typeface = WhiteDnsBodyBoldTypeface
                         setTextColor(TEXT_PRIMARY)
                         includeFontPadding = false
@@ -284,8 +293,8 @@ internal class SavedProfilesUi(private val activity: Activity, private val engin
                         setPaddingRelative(dp(8), dp(4), dp(8), dp(4))
                         background = GradientDrawable().apply {
                             shape = GradientDrawable.RECTANGLE
-                            cornerRadius = dp(12).toFloat()
-                            setColor(SURFACE)
+                            cornerRadius = dp(14).toFloat()
+                            setColor(withAlpha(TEAL, if (palette.isDark) 34 else 18))
                             setStroke(dp(1), withAlpha(TEAL, 92))
                         }
                     },
@@ -296,7 +305,7 @@ internal class SavedProfilesUi(private val activity: Activity, private val engin
         )
         addView(TextView(activity).apply {
             text = kind + if (detail.isBlank()) "" else " · " + detail
-            textSize = 12f
+            textSize = 13f
             typeface = WhiteDnsBodyTypeface
             setTextColor(TEXT_SECONDARY)
             includeFontPadding = false
@@ -339,7 +348,7 @@ internal class SavedProfilesUi(private val activity: Activity, private val engin
             minimumHeight = dp(48)
             insetTop = 0
             insetBottom = 0
-            cornerRadius = dp(8)
+            cornerRadius = dp(12)
             setPaddingRelative(dp(12), 0, dp(12), 0)
             backgroundTintList = ColorStateList.valueOf(SURFACE)
             strokeWidth = dp(1)
@@ -367,7 +376,7 @@ internal class SavedProfilesUi(private val activity: Activity, private val engin
                             strokeColor = ColorStateList.valueOf(OUTLINE)
                         }
                     },
-                    LinearLayout.LayoutParams(0, dp(48), 1f),
+                    LinearLayout.LayoutParams(0, dp(50), 1f),
                 )
                 addView(
                     actionButton(
@@ -385,17 +394,19 @@ internal class SavedProfilesUi(private val activity: Activity, private val engin
                             }
                         }.show()
                     },
-                    LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(8) },
+                    LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginStart = dp(10) },
                 )
             },
-            LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(12) },
+            LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(14) },
         )
     } }
 
-    private fun glassSurfaceDrawable(radiusDp: Int, highlighted: Boolean = false) = GradientDrawable().apply {
+    private fun glassSurfaceDrawable(radiusDp: Int, highlighted: Boolean = false) = GradientDrawable(
+        GradientDrawable.Orientation.TOP_BOTTOM,
+        intArrayOf(if (highlighted) withAlpha(TEAL, if (palette.isDark) 30 else 16) else SURFACE, SURFACE),
+    ).apply {
         cornerRadius = dp(radiusDp).toFloat()
-        setColor(SURFACE)
-        if (highlighted) setStroke(dp(1), withAlpha(TEAL, 170))
+        if (highlighted) setStroke(dp(1), withAlpha(TEAL, 185))
     }
     private fun whiteDnsPopupMenu(anchor: View) = PopupMenu(ContextThemeWrapper(activity, R.style.WhiteDnsPopupTheme), anchor)
     private fun withAlpha(color: Int, alpha: Int) = (color and 0x00FFFFFF) or (alpha.coerceIn(0, 255) shl 24)

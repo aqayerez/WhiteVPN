@@ -176,8 +176,9 @@ internal class EngineProfilesUi(private val activity: Activity, private val scop
                     val layout = style.field(activity.getString(field.label)).apply { endIconMode = TextInputLayout.END_ICON_DROPDOWN_MENU }
                     val picker = MaterialAutoCompleteTextView(activity).apply {
                         tag = field.key; inputType = InputType.TYPE_NULL; background = null
-                        textSize = 14f; typeface = WhiteDnsBodyTypeface; setTextColor(style.palette.textPrimary)
-                        setPaddingRelative(style.dp(16), style.dp(12), style.dp(16), style.dp(12))
+                        textSize = 15f; typeface = WhiteDnsBodyTypeface; setTextColor(style.palette.textPrimary)
+                        minHeight = style.dp(50)
+                        setPaddingRelative(style.dp(18), style.dp(13), style.dp(18), style.dp(13))
                         setAdapter(style.adapter(field.options.map { optionLabel(field, it) }, dropdown = true))
                         setText(optionLabel(field, initial.takeIf { it in field.options } ?: field.default), false)
                         setDropDownBackgroundDrawable(android.graphics.drawable.ColorDrawable(style.palette.surface))
@@ -313,9 +314,10 @@ internal class EngineProfilesUi(private val activity: Activity, private val scop
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or
                 (if (field.secret) InputType.TYPE_TEXT_VARIATION_PASSWORD else InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) or
                 (if (field.multiline) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0)
-            textSize = 14f; typeface = WhiteDnsBodyTypeface; background = null
+            textSize = 15f; typeface = WhiteDnsBodyTypeface; background = null
+            minHeight = style.dp(50)
             setTextColor(style.palette.textPrimary); setHintTextColor(style.palette.textSecondary)
-            setPaddingRelative(style.dp(16), style.dp(12), style.dp(16), style.dp(12))
+            setPaddingRelative(style.dp(18), style.dp(13), style.dp(18), style.dp(13))
             gravity = Gravity.TOP or Gravity.START
             if (field.multiline) { minLines = if (field.key == "config") 6 else 3; maxLines = 9 }
             filters = arrayOf(InputFilter.LengthFilter(if (field.key == "vpnLink" || field.key == "config") AmneziaConfigImport.MAX_INPUT_BYTES else if (field.key == "name") 100 else 65_536))

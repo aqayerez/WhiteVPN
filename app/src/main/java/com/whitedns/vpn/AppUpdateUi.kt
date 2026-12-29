@@ -3,7 +3,7 @@ package com.whitedns.vpn
 import android.app.Activity
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.provider.Settings
 import android.view.Gravity
@@ -50,7 +50,14 @@ internal class AppUpdateUi(
     private lateinit var releaseButton: MaterialButton
 
     fun createView(panel: LinearLayout): View {
-        panel.setPadding(dp(16), dp(16), dp(16), dp(12))
+        panel.setPadding(dp(18), dp(18), dp(18), dp(16))
+        panel.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(palette.surface, palette.surfaceElevated1),
+        ).apply {
+            cornerRadius = dp(20).toFloat()
+            setStroke(dp(1), palette.outline)
+        }
         val heading = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -60,14 +67,32 @@ internal class AppUpdateUi(
             LinearLayout.LayoutParams(0, -2, 1f))
         badge = label(activity.getString(R.string.update_badge), true).apply {
             setTextColor(palette.teal)
+            setPaddingRelative(dp(10), dp(6), dp(10), dp(6))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(palette.brandPillBackground)
+                setStroke(dp(1), palette.brandPillOutline)
+            }
             contentDescription = activity.getString(R.string.update_available_title)
         }
         heading.addView(badge, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12) })
         panel.addView(heading)
-        versions = label("")
-        panel.addView(versions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        status = label("")
-        panel.addView(status, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        versions = label("").apply {
+            setPaddingRelative(dp(14), dp(12), dp(14), dp(12))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(palette.surfaceElevated2)
+            }
+        }
+        panel.addView(versions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        status = label("").apply {
+            setPaddingRelative(dp(12), dp(10), dp(12), dp(10))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(palette.surfaceElevated1)
+            }
+        }
+        panel.addView(status, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         progress = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             progressTintList = ColorStateList.valueOf(palette.teal)
@@ -75,7 +100,7 @@ internal class AppUpdateUi(
         }
         panel.addView(progress, LinearLayout.LayoutParams(-1, dp(8)).apply { topMargin = dp(8) })
         checkButton = button(R.string.update_check) { check(manual = true) }
-        actionButton = button(R.string.update_download) {
+        actionButton = button(R.string.update_download, primary = true) {
             when (state) {
                 is AppDownloadState.Downloading -> cancelDownload()
                 is AppDownloadState.Ready -> install()
@@ -332,7 +357,7 @@ internal class AppUpdateUi(
 
     private fun label(value: String, heading: Boolean = false) = TextView(activity).apply {
         text = value
-        textSize = if (heading) 16f else 12f
+        textSize = if (heading) 17f else 13f
         typeface = if (heading) WhiteDnsBodyBoldTypeface else WhiteDnsBodyTypeface
         setTextColor(if (heading) palette.textPrimary else palette.textSecondary)
         includeFontPadding = false
@@ -341,14 +366,21 @@ internal class AppUpdateUi(
         gravity = Gravity.START
     }
 
-    private fun button(textRes: Int, action: () -> Unit) = MaterialButton(activity).apply {
+    private fun button(textRes: Int, primary: Boolean = false, action: () -> Unit) = MaterialButton(activity).apply {
         setText(textRes)
         setAllCaps(false)
         typeface = WhiteDnsBodyBoldTypeface
         textSize = 14f
-        minHeight = dp(48)
-        backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
-        setTextColor(palette.teal)
+        minHeight = dp(50)
+        minimumHeight = dp(50)
+        insetTop = 0
+        insetBottom = 0
+        cornerRadius = dp(14)
+        setPaddingRelative(dp(16), 0, dp(16), 0)
+        backgroundTintList = ColorStateList.valueOf(if (primary) palette.teal else palette.surface)
+        strokeWidth = if (primary) 0 else dp(1)
+        strokeColor = ColorStateList.valueOf(if (primary) palette.teal else palette.outline)
+        setTextColor(if (primary) palette.onAccent else palette.teal)
         rippleColor = ColorStateList.valueOf(palette.teal and 0x00ffffff or 0x18000000)
         setOnClickListener { action() }
     }

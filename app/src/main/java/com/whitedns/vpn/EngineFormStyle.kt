@@ -29,19 +29,25 @@ internal class EngineFormStyle(private val context: Context) {
     fun column() = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-        setPadding(dp(20), dp(8), dp(20), dp(8))
+        setPadding(dp(20), dp(12), dp(20), dp(12))
     }
     fun detail(text: CharSequence) = TextView(context).apply {
-        this.text = text; textSize = 12f; typeface = WhiteDnsBodyTypeface
+        this.text = text; textSize = 13f; typeface = WhiteDnsBodyTypeface
         setTextColor(palette.textSecondary); includeFontPadding = false
-        setLineSpacing(dp(2).toFloat(), 1f); gravity = Gravity.START
+        setLineSpacing(dp(3).toFloat(), 1f); gravity = Gravity.START
         textDirection = View.TEXT_DIRECTION_FIRST_STRONG
-        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
+        setPaddingRelative(dp(14), dp(12), dp(14), dp(12))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(14).toFloat()
+            setColor(palette.surfaceElevated1)
+            setStroke(dp(1), palette.outline)
+        }
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) }
     }
     fun field(hint: CharSequence) = TextInputLayout(context).apply {
         this.hint = hint; typeface = WhiteDnsBodyTypeface
         boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
-        boxBackgroundColor = (palette.surface and 0x00ffffff) or ((if (palette.isDark) 232 else 246) shl 24)
+        boxBackgroundColor = palette.surfaceElevated1
         setBoxStrokeColorStateList(ColorStateList(
             arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf(android.R.attr.state_focused), intArrayOf()),
             intArrayOf(palette.outline, palette.teal, palette.outline)))
@@ -51,8 +57,8 @@ internal class EngineFormStyle(private val context: Context) {
         setHelperTextColor(ColorStateList.valueOf(palette.textSecondary))
         setErrorTextColor(ColorStateList.valueOf(palette.red))
         setEndIconTintList(ColorStateList.valueOf(palette.textSecondary))
-        setBoxCornerRadii(dp(8).toFloat(), dp(8).toFloat(), dp(8).toFloat(), dp(8).toFloat())
-        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
+        setBoxCornerRadii(dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat())
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) }
     }
     fun button(label: Int, action: () -> Unit) = MaterialButton(context,
         null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
@@ -60,7 +66,9 @@ internal class EngineFormStyle(private val context: Context) {
         setTextColor(palette.teal); strokeColor = ColorStateList.valueOf(palette.outline)
         backgroundTintList = ColorStateList.valueOf(palette.surface)
         rippleColor = ColorStateList.valueOf(palette.surfaceElevated2)
-        cornerRadius = dp(8); minHeight = dp(48)
+        cornerRadius = dp(14); minHeight = dp(50)
+        minimumHeight = dp(50); insetTop = 0; insetBottom = 0
+        setPaddingRelative(dp(16), 0, dp(16), 0)
         setOnClickListener { action() }
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
     }
@@ -82,7 +90,7 @@ internal class EngineFormStyle(private val context: Context) {
             setTextColor(palette.textPrimary); gravity = Gravity.START or Gravity.CENTER_VERTICAL
             textDirection = View.TEXT_DIRECTION_FIRST_STRONG
             setPaddingRelative(dp(20), dp(12), dp(20), dp(12)); minHeight = dp(48)
-            if (dropdown) setBackgroundColor(palette.surface)
+            if (dropdown) setBackgroundColor(palette.surfaceElevated1)
         }
     }
 }
@@ -96,7 +104,7 @@ internal fun MaterialDialog.showWhiteDnsEngineDialog() {
     show()
     val style = EngineFormStyle(context); val colors = style.palette
     window?.apply {
-        setBackgroundDrawable(GradientDrawable().apply { cornerRadius = style.dp(24).toFloat(); setColor(colors.surface) })
+        setBackgroundDrawable(GradientDrawable().apply { cornerRadius = style.dp(26).toFloat(); setColor(colors.surface) })
         setLayout(minOf(context.resources.displayMetrics.widthPixels - style.dp(48), style.dp(560)), WindowManager.LayoutParams.WRAP_CONTENT)
     }
     findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.apply {

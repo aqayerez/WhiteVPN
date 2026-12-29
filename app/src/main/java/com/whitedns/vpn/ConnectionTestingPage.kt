@@ -1,6 +1,7 @@
 package com.whitedns.vpn
 
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
 import android.view.MotionEvent
 import android.widget.FrameLayout
 import kotlin.math.abs
@@ -8,6 +9,20 @@ import kotlin.math.abs
 /* Hallmark · macrostructure: Workbench · navigation: edge-aligned slide page · tone: technical, restrained */
 /* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 · contrast: pass (40–41) · nav: N9 · footer: none · slop: pass */
 internal class ConnectionTestingPage(context: Context) : FrameLayout(context) {
+    init {
+        val dark = when (AppThemePreferenceStore(context).read()) {
+            AppThemeMode.Dark -> true
+            AppThemeMode.Light -> false
+            AppThemeMode.System -> WhiteDnsDesignTokens.forContext(context).isDark
+        }
+        val palette = WhiteDnsDesignTokens.palette(dark)
+        background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(palette.background, palette.surface),
+        )
+        clipToPadding = false
+    }
+
     var onSwipeBack: (() -> Unit)? = null
     private var downX = 0f
     private var downY = 0f

@@ -57,18 +57,20 @@ internal class FilterNetDiagnosticsUi(
     private fun panel(): LinearLayout = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-        setPadding(dp(16), dp(16), dp(16), dp(16))
-        background = GradientDrawable().apply {
-            cornerRadius = dp(14).toFloat()
-            setColor(palette.surface)
+        setPadding(dp(18), dp(18), dp(18), dp(18))
+        background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(palette.surface, palette.surfaceElevated1),
+        ).apply {
+            cornerRadius = dp(20).toFloat()
             setStroke(dp(1), palette.outline)
         }
     }
 
     private fun sectionTitle(text: String): TextView = TextView(activity).apply {
         this.text = text
-        textSize = 14f
-        typeface = WhiteDnsBodyBoldTypeface
+        textSize = 16f
+        typeface = WhiteDnsDisplayTypeface
         setTextColor(palette.textPrimary)
         includeFontPadding = false
     }
@@ -80,13 +82,14 @@ internal class FilterNetDiagnosticsUi(
             typeface = WhiteDnsBodyTypeface
             setTextColor(color)
             includeFontPadding = false
-            setLineSpacing(dp(4).toFloat(), 1f)
+            setLineSpacing(dp(5).toFloat(), 1f)
         }
 
     fun buildView(): View {
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+            setPadding(dp(16), 0, dp(16), dp(18))
         }
 
         val introPanel = panel()
@@ -116,7 +119,10 @@ internal class FilterNetDiagnosticsUi(
             setAdapter(ArrayAdapter(activity, android.R.layout.simple_list_item_1, activeRegions))
             setText(if (selectedRegion in activeRegions) selectedRegion else "IR", false)
             setTextColor(palette.textPrimary)
-            setPadding(dp(14), dp(14), dp(14), dp(14))
+            textSize = 15f
+            typeface = WhiteDnsBodyBoldTypeface
+            textDirection = View.TEXT_DIRECTION_LTR
+            setPadding(dp(16), dp(14), dp(16), dp(14))
             setOnItemClickListener { parent, _, position, _ ->
                 val chosen = parent.getItemAtPosition(position)?.toString()?.trim().orEmpty()
                 if (chosen.isNotEmpty()) {
@@ -134,7 +140,7 @@ internal class FilterNetDiagnosticsUi(
             boxStrokeWidth = dp(1)
             boxStrokeWidthFocused = dp(1)
             defaultHintTextColor = ColorStateList.valueOf(palette.textSecondary)
-            setBoxCornerRadii(dp(10).toFloat(), dp(10).toFloat(), dp(10).toFloat(), dp(10).toFloat())
+            setBoxCornerRadii(dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat(), dp(14).toFloat())
             addView(regionInput)
         }
         introPanel.addView(
@@ -149,16 +155,16 @@ internal class FilterNetDiagnosticsUi(
         quickButton = MaterialButton(activity).apply {
             setText(R.string.filternet_quick_scan)
             setAllCaps(false)
-            cornerRadius = dp(10)
+            cornerRadius = dp(14)
             backgroundTintList = ColorStateList.valueOf(palette.teal)
-            setTextColor(palette.background)
+            setTextColor(palette.onAccent)
             isFocusable = true
             setOnClickListener { startScan(quick = true) }
         }
         fullButton = MaterialButton(activity).apply {
             setText(R.string.filternet_full_scan)
             setAllCaps(false)
-            cornerRadius = dp(10)
+            cornerRadius = dp(14)
             backgroundTintList = ColorStateList.valueOf(palette.surface)
             strokeWidth = dp(1)
             strokeColor = ColorStateList.valueOf(palette.teal)
@@ -166,14 +172,14 @@ internal class FilterNetDiagnosticsUi(
             isFocusable = true
             setOnClickListener { startScan(quick = false) }
         }
-        actionsRow.addView(quickButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(8) })
+        actionsRow.addView(quickButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(10) })
         actionsRow.addView(fullButton, LinearLayout.LayoutParams(0, dp(48), 1f))
         introPanel.addView(actionsRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
 
         cancelButton = MaterialButton(activity).apply {
             setText(R.string.filternet_cancel_scan)
             setAllCaps(false)
-            cornerRadius = dp(10)
+            cornerRadius = dp(14)
             backgroundTintList = ColorStateList.valueOf(palette.surface)
             strokeWidth = dp(1)
             strokeColor = ColorStateList.valueOf(palette.red)
@@ -402,7 +408,7 @@ internal class FilterNetDiagnosticsUi(
                     isClickable = false
                     textSize = 11f
                     setTextColor(if (bad) palette.red else palette.teal)
-                    chipBackgroundColor = ColorStateList.valueOf(palette.background)
+                    chipBackgroundColor = ColorStateList.valueOf(palette.surfaceElevated1)
                     chipStrokeWidth = dp(1).toFloat()
                     chipStrokeColor = ColorStateList.valueOf(if (bad) palette.red else palette.teal)
                 },
@@ -452,9 +458,9 @@ internal class FilterNetDiagnosticsUi(
         val applyButton = MaterialButton(activity).apply {
             setText(R.string.filternet_apply_recommended)
             setAllCaps(false)
-            cornerRadius = dp(10)
+            cornerRadius = dp(14)
             backgroundTintList = ColorStateList.valueOf(palette.teal)
-            setTextColor(palette.background)
+            setTextColor(palette.onAccent)
             isFocusable = true
             setOnClickListener {
                 val applied = FilterNetAdaptationPolicy.applyRecommendedSettings(activity, report)
@@ -499,7 +505,7 @@ internal class FilterNetDiagnosticsUi(
         val exportHtmlBtn = MaterialButton(activity).apply {
             setText(R.string.filternet_export_html)
             setAllCaps(false)
-            cornerRadius = dp(10)
+            cornerRadius = dp(14)
             backgroundTintList = ColorStateList.valueOf(palette.surface)
             strokeWidth = dp(1)
             strokeColor = ColorStateList.valueOf(palette.teal)
@@ -510,7 +516,7 @@ internal class FilterNetDiagnosticsUi(
         val copyBtn = MaterialButton(activity).apply {
             setText(R.string.filternet_copy_summary)
             setAllCaps(false)
-            cornerRadius = dp(10)
+            cornerRadius = dp(14)
             backgroundTintList = ColorStateList.valueOf(palette.surface)
             strokeWidth = dp(1)
             strokeColor = ColorStateList.valueOf(palette.outline)
@@ -518,7 +524,7 @@ internal class FilterNetDiagnosticsUi(
             isFocusable = true
             setOnClickListener { copySummary(report) }
         }
-        exportRow.addView(exportHtmlBtn, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(8) })
+        exportRow.addView(exportHtmlBtn, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(10) })
         exportRow.addView(copyBtn, LinearLayout.LayoutParams(0, dp(48), 1f))
         resultContainer.addView(exportRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
     }

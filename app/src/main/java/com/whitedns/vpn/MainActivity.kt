@@ -825,9 +825,9 @@ open class MainActivity : Activity() {
         orientation = LinearLayout.VERTICAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
         gravity = Gravity.START
-        minimumHeight = dp(112)
-        setPaddingRelative(dp(16), dp(12), dp(16), dp(12))
-        elevation = 0f
+        minimumHeight = dp(136)
+        setPaddingRelative(dp(18), dp(16), dp(18), dp(16))
+        elevation = if (selected) dp(2).toFloat() else 0f
         val selectAction = actions.firstOrNull { it.first == R.string.subscription_action_select }
         val overflowActions = actions.filterNot { it.first == R.string.subscription_action_select }
         val canSelect = selectAction != null && !selected
@@ -837,11 +837,24 @@ open class MainActivity : Activity() {
             if (selected) R.string.subscription_selected_badge else R.string.subscription_action_select,
         )}"
         background = if (selected) {
-            glassSurfaceDrawable(radiusDp = 12, highlighted = true)
+            GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    withAlpha(TEAL, if (palette.isDark) 42 else 24),
+                    palette.surfaceElevated2,
+                ),
+            ).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), withAlpha(TEAL, if (palette.isDark) 175 else 145))
+            }
         } else {
             RippleDrawable(
                 ColorStateList.valueOf(withAlpha(TEAL, 28)),
-                glassSurfaceDrawable(radiusDp = 12),
+                GradientDrawable().apply {
+                    cornerRadius = dp(22).toFloat()
+                    setColor(palette.surfaceElevated2)
+                    setStroke(dp(1), withAlpha(OUTLINE, if (palette.isDark) 185 else 220))
+                },
                 null,
             )
         }
@@ -858,7 +871,7 @@ open class MainActivity : Activity() {
                 addView(
                     TextView(this@MainActivity).apply {
                         text = title
-                        textSize = 16f
+                        textSize = 18f
                         typeface = WhiteDnsBodyBoldTypeface
                         setTextColor(TEXT_PRIMARY)
                         includeFontPadding = false
@@ -929,7 +942,7 @@ open class MainActivity : Activity() {
             setAllCaps(false)
             isSingleLine = true
             ellipsize = TextUtils.TruncateAt.END
-            textSize = 14f
+            textSize = 15f
             typeface = WhiteDnsBodyBoldTypeface
             minWidth = 0
             minimumWidth = 0
@@ -2294,8 +2307,8 @@ open class MainActivity : Activity() {
         val advancedBody = MaxWidthLinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-            maxWidthPx = dp(520)
-            setPadding(dp(24), dp(20), dp(24), dp(40))
+            maxWidthPx = dp(560)
+            setPadding(dp(22), dp(18), dp(22), dp(40))
         }
         fun settingsContent() = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -3442,12 +3455,12 @@ open class MainActivity : Activity() {
         val indexBody = MaxWidthLinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-            maxWidthPx = dp(520)
-            setPadding(dp(24), dp(34), dp(24), dp(40))
+            maxWidthPx = dp(560)
+            setPadding(dp(22), dp(30), dp(22), dp(40))
             addView(
                 TextView(this@MainActivity).apply {
                     setText(R.string.settings_title)
-                    textSize = 28f
+                    textSize = 32f
                     typeface = WhiteDnsDisplayTypeface
                     setTextColor(TEXT_PRIMARY)
                     includeFontPadding = false
@@ -3542,7 +3555,10 @@ open class MainActivity : Activity() {
             renderAdvancedControls()
         }
 
-        val categoriesPanel = advancedSettingsPanel()
+        val categoriesPanel = advancedSettingsPanel().apply {
+            background = ColorDrawable(Color.TRANSPARENT)
+            setPadding(0, 0, 0, 0)
+        }
         fun addCategory(
             @StringRes titleRes: Int,
             @StringRes detailRes: Int,
@@ -3556,9 +3572,18 @@ open class MainActivity : Activity() {
                     orientation = LinearLayout.HORIZONTAL
                     layoutDirection = View.LAYOUT_DIRECTION_LOCALE
                     gravity = Gravity.CENTER_VERTICAL
-                    minimumHeight = dp(76)
-                    setPadding(dp(16), dp(14), dp(12), dp(14))
-                    setSelectableBackground()
+                    minimumHeight = dp(88)
+                    setPaddingRelative(dp(18), dp(16), dp(16), dp(16))
+                    background = RippleDrawable(
+                        ColorStateList.valueOf(withAlpha(TEAL, 30)),
+                        GradientDrawable().apply {
+                            cornerRadius = dp(20).toFloat()
+                            setColor(palette.surfaceElevated2)
+                            setStroke(dp(1), withAlpha(OUTLINE, if (palette.isDark) 190 else 220))
+                        },
+                        null,
+                    )
+                    clipToOutline = true
                     isClickable = true
                     isFocusable = true
                     contentDescription = getString(titleRes)
@@ -3573,7 +3598,7 @@ open class MainActivity : Activity() {
                             addView(
                                 TextView(this@MainActivity).apply {
                                     setText(titleRes)
-                                    textSize = 16f
+                                    textSize = 17f
                                     typeface = WhiteDnsBodyBoldTypeface
                                     setTextColor(TEXT_PRIMARY)
                                     includeFontPadding = false
@@ -3582,7 +3607,7 @@ open class MainActivity : Activity() {
                             addView(
                                 TextView(this@MainActivity).apply {
                                     setText(detailRes)
-                                    textSize = 12f
+                                    textSize = 13f
                                     typeface = WhiteDnsBodyTypeface
                                     setTextColor(TEXT_SECONDARY)
                                     includeFontPadding = false
@@ -3616,11 +3641,8 @@ open class MainActivity : Activity() {
             )
             if (addDivider) {
                 categoriesPanel.addView(
-                    View(this).apply { setBackgroundColor(withAlpha(OUTLINE, 150)) },
-                    LinearLayout.LayoutParams(-1, dp(1)).apply {
-                        marginStart = dp(16)
-                        marginEnd = dp(16)
-                    },
+                    View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
+                    LinearLayout.LayoutParams(-1, dp(8)),
                 )
             }
         }
@@ -4305,10 +4327,10 @@ open class MainActivity : Activity() {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-            background = glassSurfaceDrawable(radiusDp = 12)
+            background = glassSurfaceDrawable(radiusDp = 20)
             clipToOutline = true
             elevation = 0f
-            setPadding(dp(4), dp(4), dp(4), dp(12))
+            setPadding(dp(8), dp(8), dp(8), dp(12))
         }
     }
 
