@@ -5,9 +5,13 @@ trap 'adb exec-out screencap -p > screenshots/failure.png 2>/dev/null || true' E
 ./gradlew -PfirebaseFreeDebug=true installDebug
 adb shell am start -W -n com.rezavpn/com.whitedns.vpn.MainActivity
 
-dump_ui() {
+dump_ui_to() {
+  local output="$1"
   adb shell uiautomator dump /sdcard/window.xml >/dev/null
-  adb pull /sdcard/window.xml screenshots/window.xml >/dev/null
+  adb pull /sdcard/window.xml "$output" >/dev/null
+}
+dump_ui() {
+  dump_ui_to screenshots/window.xml
 }
 
 sleep 5
@@ -32,8 +36,7 @@ done
 grep -F 'RezVpN' screenshots/window.xml >/dev/null
 ! grep -F 'resource-id="com.rezavpn:id/alertTitle"' screenshots/window.xml >/dev/null
 
-# Enter the genuine Profiles screen and open its Test action. Matching is by
-# visible accessibility text; the UI is scrolled only if the control is offscreen.
+# Match only the exact accessible label, climbing to its clickable tab container.
 tap_visible_label() {
   local pattern="$1"
   local field="${2:-any}"
@@ -75,6 +78,62 @@ PY
   return 1
 }
 
+assert_tab_selected() {
+  python3 - "$1" "$2" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+normalize = lambda value: re.sub(r'[\u200c\u200d\u0640]', '', value)
+expected = normalize(sys.argv[2])
+root = ET.parse(sys.argv[1]).getroot()
+assert any(normalize(node.get('content-desc', '')) == expected and node.get('selected') == 'true'
+           for node in root.iter('node')), f'Expected selected tab: {sys.argv[2]}'
+assert not any(node.get('resource-id') == 'com.rezavpn:id/alertTitle' for node in root.iter('node')), 'Unexpected alert/dialog'
+PY
+}
+
+assert_advanced_settings_screen() {
+  python3 - "$1" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+normalize = lambda value: re.sub(r'[\u200c\u200d\u0640]', '', value)
+root = ET.parse(sys.argv[1]).getroot()
+settings_labels = {normalize('تنظیمات'), normalize('Settings')}
+assert any(normalize(node.get('content-desc', '')) in settings_labels
+           and node.get('selected') == 'true' for node in root.iter('node')), 'Settings tab is not selected'
+category_labels = {normalize('App preferences'), normalize('تنظیمات برنامه')}
+assert any(normalize(node.get('text', '')) in category_labels
+           or normalize(node.get('content-desc', '')) in category_labels for node in root.iter('node')), \
+       'App preferences category is not visible'
+assert not any(node.get('resource-id') == 'com.rezavpn:id/alertTitle' for node in root.iter('node')), 'Unexpected alert/dialog'
+PY
+}
+
+# Capture the redesigned settings landing page only after its selected tab and
+# visible App preferences category are verified in the live accessibility tree.
+tap_visible_label '^(تنظیمات|Settings)$' content-desc
+for attempt in $(seq 1 15); do
+  sleep 1
+  dump_ui_to screenshots/advanced-settings-window.xml || continue
+  if assert_advanced_settings_screen screenshots/advanced-settings-window.xml; then break; fi
+done
+assert_advanced_settings_screen screenshots/advanced-settings-window.xml
+adb exec-out screencap -p > screenshots/advanced-settings-page.png
+test -s screenshots/advanced-settings-page.png
+
+# Return to the VPN/home tab, verifying it is active before continuing the
+# existing genuine Profiles -> Test navigation below.
+tap_visible_label '^(ویپیان|VPN)$' content-desc
+for attempt in $(seq 1 15); do
+  sleep 1
+  dump_ui || continue
+  if assert_tab_selected screenshots/window.xml 'VPN'; then break; fi
+  if assert_tab_selected screenshots/window.xml 'وی‌پی‌ان'; then break; fi
+done
+if ! assert_tab_selected screenshots/window.xml 'VPN' && ! assert_tab_selected screenshots/window.xml 'وی‌پی‌ان'; then
+  echo 'VPN/home tab never became selected' >&2
+  exit 1
+fi
+
+# Enter the genuine Profiles screen and open its Test action. Matching is by
+# visible accessibility text; the UI is scrolled only if the control is offscreen.
 tap_visible_label '^پروفایل‌ها$' content-desc
 # Confirm the actual bottom-nav destination changed before looking for Test.
 for attempt in $(seq 1 15); do
