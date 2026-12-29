@@ -36,18 +36,20 @@ grep -F 'RezVpN' screenshots/window.xml >/dev/null
 # visible accessibility text; the UI is scrolled only if the control is offscreen.
 tap_visible_label() {
   local pattern="$1"
+  local field="${2:-any}"
   local attempt coords
   for attempt in $(seq 1 10); do
     dump_ui
-    coords=$(python3 - "$pattern" screenshots/window.xml <<'PY'
+    coords=$(python3 - "$pattern" screenshots/window.xml "$field" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 def normalize(value):
     return re.sub(r'[\u200c\u200d\u0640]', '', value)
 pattern = re.compile(normalize(sys.argv[1]))
 root = ET.parse(sys.argv[2]).getroot()
 parent = {id(child): node for node in root.iter('node') for child in node}
+fields = ('content-desc',) if sys.argv[3] == 'content-desc' else ('text', 'content-desc')
 for node in root.iter('node'):
-    if not any(pattern.fullmatch(normalize(node.get(k, ''))) for k in ('text', 'content-desc')):
+    if not any(pattern.fullmatch(normalize(node.get(k, ''))) for k in fields):
         continue
     candidate = node
     while candidate is not None and candidate.get('clickable') != 'true':
@@ -73,8 +75,27 @@ PY
   return 1
 }
 
-tap_visible_label '^(پروفایل‌ها|Profiles)$'
-sleep 3
+tap_visible_label '^پروفایل‌ها$' content-desc
+# Confirm the actual bottom-nav destination changed before looking for Test.
+for attempt in $(seq 1 15); do
+  sleep 1
+  dump_ui || continue
+  if python3 - screenshots/window.xml <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+normalize = lambda value: re.sub(r'[\u200c\u200d\u0640]', '', value)
+root = ET.parse(sys.argv[1]).getroot()
+if any(normalize(node.get('content-desc', '')) == normalize('پروفایل‌ها') and node.get('selected') == 'true' for node in root.iter('node')):
+    raise SystemExit(0)
+raise SystemExit(1)
+PY
+  then break; fi
+done
+python3 - screenshots/window.xml <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+normalize = lambda value: re.sub(r'[\u200c\u200d\u0640]', '', value)
+root = ET.parse(sys.argv[1]).getroot()
+assert any(normalize(node.get('content-desc', '')) == normalize('پروفایل‌ها') and node.get('selected') == 'true' for node in root.iter('node')), 'Profiles bottom-nav tab never became selected'
+PY
 tap_visible_label '^(تست|Test)$'
 for attempt in $(seq 1 20); do
   sleep 1
