@@ -1,46 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Primary colors (vibrant for dark theme) -->
-    <color name="whitedns_primary">#3FBE90</color>
-    <color name="whitedns_on_primary">#02130C</color>
-    <color name="whitedns_primary_container">#09251A</color>
-    <color name="whitedns_on_primary_container">#E4EEE9</color>
+    <!-- Primary colors (luminous teal against blue-black surfaces) -->
+    <color name="whitedns_primary">#50D0C2</color>
+    <color name="whitedns_on_primary">#06252C</color>
+    <color name="whitedns_primary_container">#103A3C</color>
+    <color name="whitedns_on_primary_container">#E8F2F7</color>
 
     <!-- Secondary colors -->
-    <color name="whitedns_secondary">#E8AA4E</color>
+    <color name="whitedns_secondary">#FFBE65</color>
 
-    <!-- Background and surface (OLED-friendly pure black) -->
-    <color name="whitedns_background">#050E09</color>
-    <color name="whitedns_surface">#09140F</color>
-    <color name="whitedns_surface_variant">#1B2A23</color>
+    <!-- Background and surface -->
+    <color name="whitedns_background">#08131A</color>
+    <color name="whitedns_surface">#0D1B24</color>
+    <color name="whitedns_surface_variant">#25414E</color>
 
-    <!-- Surface elevations (lighter as elevation increases) -->
-    <color name="surface_elevated_1">#0F1B16</color>
-    <color name="surface_elevated_2">#15231D</color>
-    <color name="surface_elevated_3">#1B2A23</color>
+    <!-- Surface elevations (lighter and bluer as elevation increases) -->
+    <color name="surface_elevated_1">#132630</color>
+    <color name="surface_elevated_2">#1C3440</color>
+    <color name="surface_elevated_3">#25414E</color>
 
     <!-- On surface colors (high contrast) -->
-    <color name="whitedns_on_surface">#E4EEE9</color>
-    <color name="whitedns_on_surface_variant">#9BA8A2</color>
+    <color name="whitedns_on_surface">#E8F2F7</color>
+    <color name="whitedns_on_surface_variant">#A9BBC5</color>
 
     <!-- Text hierarchy -->
-    <color name="text_tertiary">#717E78</color>
-    <color name="text_muted">#3B5348</color>
+    <color name="text_tertiary">#8197A3</color>
+    <color name="text_muted">#456675</color>
 
     <!-- Outline -->
-    <color name="whitedns_outline">#273730</color>
+    <color name="whitedns_outline">#314854</color>
 
-    <!-- Error (vibrant) -->
-    <color name="whitedns_error">#F07F77</color>
+    <!-- Error -->
+    <color name="whitedns_error">#FF817D</color>
 
     <!-- State container colors -->
-    <color name="teal_container">#09251A</color>
-    <color name="amber_container">#3F2903</color>
-    <color name="red_container">#442321</color>
+    <color name="teal_container">#103A3C</color>
+    <color name="amber_container">#402A12</color>
+    <color name="red_container">#452328</color>
 
     <!-- Gradient colors -->
-    <color name="background_gradient_start">#050E09</color>
-    <color name="background_gradient_end">#09140F</color>
-    <color name="accent_gradient_start">#3FBE90</color>
-    <color name="accent_gradient_end">#71CDA7</color>
+    <color name="background_gradient_start">#08131A</color>
+    <color name="background_gradient_end">#0D1B24</color>
+    <color name="accent_gradient_start">#50D0C2</color>
+    <color name="accent_gradient_end">#65B9F0</color>
 </resources>
