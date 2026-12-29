@@ -2,26 +2,67 @@ package com.whitedns.vpn
 
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.view.MotionEvent
+import android.view.View
 import android.widget.FrameLayout
 import kotlin.math.abs
 
-/* Hallmark · macrostructure: Workbench · navigation: edge-aligned slide page · tone: technical, restrained */
-/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 · contrast: pass (40–41) · nav: N9 · footer: none · slop: pass */
+/** Theme-aware canvas for the connection workbench; its content and actions stay host-owned. */
 internal class ConnectionTestingPage(context: Context) : FrameLayout(context) {
-    init {
-        val dark = when (AppThemePreferenceStore(context).read()) {
+    private val palette = WhiteDnsDesignTokens.palette(
+        when (AppThemePreferenceStore(context).read()) {
             AppThemeMode.Dark -> true
             AppThemeMode.Light -> false
             AppThemeMode.System -> WhiteDnsDesignTokens.forContext(context).isDark
-        }
-        val palette = WhiteDnsDesignTokens.palette(dark)
-        background = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(palette.background, palette.surface),
-        )
+        },
+    )
+
+    init {
+        background = createBackdrop()
         clipToPadding = false
+        isFocusable = false
     }
+
+    /** Keep the tonal, theme-aware canvas when the activity initializes its page host. */
+    override fun setBackgroundColor(color: Int) {
+        background = createBackdrop()
+    }
+
+    /** The activity attaches its existing workbench as one bounded, elevated surface. */
+    override fun onViewAdded(child: View) {
+        super.onViewAdded(child)
+        if (child !is MaxWidthLinearLayout) return
+
+        child.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(palette.surface, palette.surfaceElevated1),
+        ).apply {
+            cornerRadius = dp(24).toFloat()
+            setStroke(dp(1), palette.outline)
+        }
+        child.clipToOutline = true
+        child.elevation = dp(4).toFloat()
+
+        (child.layoutParams as? FrameLayout.LayoutParams)?.let { params ->
+            val sideInset = dp(14)
+            params.marginStart = sideInset
+            params.marginEnd = sideInset
+            params.topMargin = dp(10)
+            params.bottomMargin = dp(10)
+            params.gravity = Gravity.CENTER_HORIZONTAL
+            child.layoutParams = params
+        }
+        child.invalidate()
+    }
+
+    private fun createBackdrop() = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(palette.background, palette.surface),
+    )
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     var onSwipeBack: (() -> Unit)? = null
     private var downX = 0f
