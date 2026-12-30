@@ -37,5 +37,4 @@ compilation.
 The upstream engine is `AGPL-3.0-only`; upstream's full license and third-party
 notices are copied into `app/src/main/assets/engine-licenses`. Any distribution
 is blocked until the project's AGPL compliance obligations and source delivery
-are reviewed. No remote commit, push, APK release, or protocol changes were
-made for this phase.
+are reviewed. No release APK was created or distributed, and no protocol changes or VPN-service activation were made for this phase.
