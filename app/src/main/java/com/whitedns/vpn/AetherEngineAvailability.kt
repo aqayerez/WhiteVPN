@@ -1,12 +1,11 @@
 package com.whitedns.vpn
 
 /**
- * Fail-closed gate for the unfinished Aether-to-WhiteVPN service adapter.
+ * Fail-closed gate for Aether selection in the app.
  *
- * The pinned native JNI library can be built and optionally packaged, but the
- * WhiteVPN service lifecycle, TUN routing, socket protection, cancellation,
- * and user-consent paths have not been integrated or verified. Do not switch
- * this to true until those paths have end-to-end tests on device.
+ * The JNI and native TUN session adapter now exist, but this gate stays closed
+ * until Aether profiles are wired into the encrypted profile catalog and service
+ * factory, and the complete consent-to-stop lifecycle is verified on device.
  */
 object AetherEngineAvailability {
     const val availableForVpn: Boolean = false
