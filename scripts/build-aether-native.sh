@@ -17,8 +17,14 @@ command -v git >/dev/null || fail 'git is required.'
 command -v rustup >/dev/null || fail 'rustup is required.'
 command -v cargo >/dev/null || fail 'Rust 1.98.0 cargo is required.'
 command -v cargo-ndk >/dev/null || fail 'cargo-ndk 3.5.4 is required (install with: cargo install cargo-ndk --version 3.5.4 --locked).'
-cargo_ndk_version="$(cargo-ndk --version 2>/dev/null || true)"
-[[ "$cargo_ndk_version" == *"3.5.4"* ]] || fail "cargo-ndk 3.5.4 is required, got: ${cargo_ndk_version:-unknown version}"
+# Prefer the executable's own version output, but verify Cargo's installed-package
+# record too: some runner environments expose a wrapper that exits without stdout.
+cargo_ndk_version="$(cargo-ndk --version 2>&1 || true)"
+if [[ "$cargo_ndk_version" != *"3.5.4"* ]]; then
+    installed_cargo_packages="$(cargo install --list 2>/dev/null || true)"
+    grep -Eq '^cargo-ndk v3\.5\.4:' <<< "$installed_cargo_packages" ||
+        fail "cargo-ndk 3.5.4 is required; CLI reported: ${cargo_ndk_version:-no output}"
+fi
 
 # Validate ABI input before fetching source or creating build outputs.
 IFS=',' read -r -a requested_abis <<< "$ABIS"
