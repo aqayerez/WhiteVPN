@@ -254,7 +254,7 @@ jobs:
 
   aether:
     name: Aether JNI build and unit tests (opt-in)
-    if: ${{ inputs.run_aether }}
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
