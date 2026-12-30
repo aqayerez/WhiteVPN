@@ -81,7 +81,7 @@ internal class AetherVpnBackend(
 
     private fun addDnsServers(builder: VpnService.Builder, config: JSONObject, hasIpv6: Boolean) {
         val entered = config.optString("dnsServers")
-            .split(',', ';', '\\n', ' ', '\\t')
+            .split(',', ';', '\n', ' ', '\t')
             .filter(String::isNotBlank)
             .distinct()
             .take(4)
