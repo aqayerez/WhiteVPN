@@ -13,6 +13,17 @@ val firebaseFreeDebug = providers.gradleProperty("firebaseFreeDebug")
     .getOrElse(false)
 if (!firebaseFreeDebug) apply(plugin = "com.google.gms.google-services")
 
+// Aether JNI packaging is opt-in until its engine lifecycle is integrated and verified.
+// -PwithAetherNative=true builds and packages the pinned native library only; it does not
+// enable the VPN engine. The application-side availability gate remains false.
+val withAetherNative = providers.gradleProperty("withAetherNative")
+    .map(String::toBoolean)
+    .getOrElse(false)
+val aetherNativeAbis = providers.gradleProperty("aetherAbis")
+    .orElse("armeabi-v7a,arm64-v8a,x86_64")
+    .get()
+val aetherNativeOutputDir = layout.buildDirectory.dir("generated/aether/jniLibs")
+
 val releaseSigningPropertiesFile = rootProject.file("keystore.properties")
 val releaseSigningProperties = Properties().apply {
     if (releaseSigningPropertiesFile.isFile) {
@@ -160,6 +171,7 @@ android {
     sourceSets {
         getByName("main") {
             jniLibs.srcDir("src/main/jniLibs")
+            if (withAetherNative) jniLibs.srcDir(aetherNativeOutputDir)
             // Keep Firebase-dependent Kotlin in a disjoint source root: SourceDirectorySet
             // excludes are not a safe way to control Kotlin Android compilation inputs.
             if (!firebaseFreeDebug) java.srcDir("src/firebaseEnabled/java")
@@ -277,4 +289,26 @@ val validateReleaseInputs = tasks.register("validateReleaseInputs") {
 
 tasks.matching { it.name == "assembleRelease" || it.name == "bundleRelease" }.configureEach {
     dependsOn(validateReleaseInputs)
+}
+
+
+// Exact upstream WhiteAestherMobile commit; changing it requires a fresh source/license review.
+val aetherSourceRevision = "092d568cd866f4225b6970e315bfbbe58b193bec"
+val buildAetherNative = tasks.register<Exec>("buildAetherNative") {
+    group = "build"
+    description = "Builds pinned WhiteAestherMobile JNI libraries; does not activate Aether VPN."
+    val script = rootProject.file("scripts/build-aether-native.sh")
+    val output = aetherNativeOutputDir.get().asFile
+    commandLine("bash", script.absolutePath)
+    environment("AETHER_ABIS", aetherNativeAbis)
+    inputs.file(script)
+    inputs.property("aetherSourceRevision", aetherSourceRevision)
+    inputs.property("aetherNativeAbis", aetherNativeAbis)
+    outputs.dir(output)
+}
+
+if (withAetherNative) {
+    // Only opt-in APK builds depend on Aether native compilation/packaging.
+    tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }
+        .configureEach { dependsOn(buildAetherNative) }
 }
