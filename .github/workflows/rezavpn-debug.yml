@@ -283,9 +283,9 @@ jobs:
 
       - name: Install pinned Rust and cargo-ndk
         run: |
-          rustup toolchain install 1.98.0 --profile minimal \\
-            --target armv7-linux-androideabi \\
-            --target aarch64-linux-android \\
+          rustup toolchain install 1.98.0 --profile minimal \
+            --target armv7-linux-androideabi \
+            --target aarch64-linux-android \
             --target x86_64-linux-android
           cargo +1.98.0 install cargo-ndk --version 3.5.4 --locked
 
