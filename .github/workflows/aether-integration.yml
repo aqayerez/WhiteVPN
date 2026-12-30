@@ -1,0 +1,100 @@
+name: Aether opt-in integration
+
+on:
+  pull_request:
+    paths:
+      - 'app/build.gradle.kts'
+      - 'scripts/build-aether-native.sh'
+      - 'docs/AETHER_INTEGRATION.md'
+      - 'app/src/main/java/com/whitedns/whiteaesther/**'
+      - 'app/src/test/java/com/whitedns/whiteaesther/**'
+      - 'app/src/main/java/com/whitedns/vpn/AetherEngineAvailability.kt'
+      - 'app/src/test/java/com/whitedns/vpn/AetherEngineAvailabilityTest.kt'
+      - 'app/src/main/java/com/whitedns/vpn/aether/**'
+      - 'app/src/test/java/com/whitedns/vpn/aether/**'
+      - 'app/src/main/assets/engine-licenses/WhiteAestherMobile-*'
+      - '.github/workflows/aether-integration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aether-integration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NDK_VERSION: 29.0.14206865
+  GO_VERSION: 1.26.8
+  GRADLE_OPTS: -Dorg.gradle.logging.stacktrace=all
+
+jobs:
+  native-opt-in:
+    name: Build JNI and RezVpN opt-in APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android SDK and NDK
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;35.0.0' "ndk;$NDK_VERSION" 'cmake;3.22.1' > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Install pinned Rust and cargo-ndk
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal \
+            --target armv7-linux-androideabi \
+            --target aarch64-linux-android \
+            --target x86_64-linux-android
+          cargo +1.98.0 install cargo-ndk --version 3.5.4 --locked
+
+      - name: Build RezVpN with native Aether opt-in
+        run: >-
+          ./gradlew -PfirebaseFreeDebug=true -PwithAetherNative=true
+          -PaetherAbis=armeabi-v7a,arm64-v8a,x86_64 :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Assert JNI ABI outputs and APK packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          native=app/build/generated/aether/jniLibs
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            test -s "$native/$abi/libwhiteaesther_core.so"
+          done
+          test ! -e "$native/x86/libwhiteaesther_core.so"
+          apk=app/build/outputs/apk/debug/app-universal-debug.apk
+          test -s "$apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name aapt | sort -V | tail -n 1)"
+          test -x "$aapt"
+          "$aapt" dump badging "$apk" | grep -Fq "package: name='com.rezavpn'"
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            unzip -Z1 "$apk" | grep -Fxq "lib/$abi/libwhiteaesther_core.so"
+          done
+          if unzip -Z1 "$apk" | grep -Fxq 'lib/x86/libwhiteaesther_core.so'; then
+            echo 'Unexpected unsupported x86 Aether JNI library in universal APK' >&2
+            exit 1
+          fi
+          x86_apk=app/build/outputs/apk/debug/app-x86-debug.apk
+          test -s "$x86_apk"
+          if unzip -Z1 "$x86_apk" | grep -Fxq 'lib/x86/libwhiteaesther_core.so'; then
+            echo 'Unsupported x86 Aether JNI library was packaged in x86 split' >&2
+            exit 1
+          fi
+          echo 'Opt-in APK contains pinned Aether JNI for armv7, arm64, and x86_64; x86 remains unsupported.'
