@@ -1,0 +1,16 @@
+WhiteAestherMobile native Aether JNI integration
+
+Upstream: https://github.com/WhiteDNS/WhiteAestherMobile
+Pinned commit: 092d568cd866f4225b6970e315bfbbe58b193bec
+JNI crate: native/android-bridge (whiteaesther_core)
+Engine crate: native/aether/aether
+License: GNU Affero General Public License, version 3 only (AGPL-3.0-only)
+
+This build bridge fetches the pinned upstream source and builds its actual JNI
+cdylib for the selected Android ABIs. It does not modify the engine protocol,
+cryptographic implementation, or upstream JNI. Native packaging is opt-in and
+the VPN service integration remains unavailable until separately implemented
+and verified. See WhiteAestherMobile-AGPL-3.0.txt and
+WhiteAestherMobile-THIRD-PARTY-NOTICES.md for upstream notices.
+
+Distribution is blocked pending a project-level AGPL-3.0 compliance review.
