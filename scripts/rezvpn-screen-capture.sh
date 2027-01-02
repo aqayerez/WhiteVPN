@@ -106,6 +106,61 @@ assert not any(node.get('resource-id') == 'com.rezavpn:id/alertTitle' for node i
 PY
 }
 
+# Capture only stable, visible screens from the freshly installed emulator.
+# This never taps a VPN connection, edits a profile, or changes a settings control.
+assert_visible_title() {
+  local xml="$1"
+  local titles="$2"
+  local require_settings_back="${3:-false}"
+  python3 - "$xml" "$titles" "$require_settings_back" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+normalize = lambda value: re.sub(r'[\u200c\u200d\u0640]', '', value)
+root = ET.parse(sys.argv[1]).getroot()
+visible = {normalize(node.get('text', '')) for node in root.iter('node')}
+visible |= {normalize(node.get('content-desc', '')) for node in root.iter('node')}
+expected = {normalize(title) for title in sys.argv[2].split('|')}
+assert visible.intersection(expected), f'Expected visible title from {expected}; found {visible}'
+assert not any(node.get('resource-id') == 'com.rezavpn:id/alertTitle' for node in root.iter('node')), 'Unexpected dialog'
+if sys.argv[3] == 'true':
+    back = {normalize('بازگشت به تنظیمات'), normalize('Back to settings')}
+    assert visible.intersection(back), 'Settings category back control is missing'
+PY
+}
+
+capture_verified_screen() {
+  local basename="$1"
+  local titles="$2"
+  local require_settings_back="${3:-false}"
+  local attempt
+  for attempt in $(seq 1 15); do
+    dump_ui_to "screenshots/${basename}.xml" || continue
+    if assert_visible_title "screenshots/${basename}.xml" "$titles" "$require_settings_back"; then break; fi
+    sleep 1
+  done
+  assert_visible_title "screenshots/${basename}.xml" "$titles" "$require_settings_back"
+  adb exec-out screencap -p > "screenshots/${basename}.png"
+  test -s "screenshots/${basename}.png"
+}
+
+# Verify and capture every primary tab before entering settings subpages.
+tap_visible_label '^(ویپیان|VPN)$' content-desc
+for attempt in $(seq 1 15); do
+  sleep 1
+  dump_ui
+  if assert_tab_selected screenshots/window.xml 'VPN' || assert_tab_selected screenshots/window.xml 'وی‌پی‌ان'; then break; fi
+done
+assert_visible_title screenshots/window.xml 'RezVpN'
+capture_verified_screen home-page 'RezVpN'
+
+tap_visible_label '^پروفایلها$' content-desc
+for attempt in $(seq 1 15); do
+  sleep 1
+  dump_ui
+  if assert_tab_selected screenshots/window.xml 'پروفایل‌ها'; then break; fi
+done
+assert_tab_selected screenshots/window.xml 'پروفایل‌ها'
+capture_verified_screen profiles-page 'پروفایل‌ها|Profiles'
+
 # Capture the redesigned settings landing page only after its selected tab and
 # visible App preferences category are verified in the live accessibility tree.
 tap_visible_label '^(تنظیمات|Settings)$' content-desc
@@ -115,54 +170,48 @@ for attempt in $(seq 1 15); do
   if assert_advanced_settings_screen screenshots/advanced-settings-window.xml; then break; fi
 done
 assert_advanced_settings_screen screenshots/advanced-settings-window.xml
-adb exec-out screencap -p > screenshots/advanced-settings-page.png
-test -s screenshots/advanced-settings-page.png
+capture_verified_screen advanced-settings-page 'تنظیمات|Settings'
 
-# Return to the VPN/home tab, verifying it is active before continuing the
-# existing genuine Profiles -> Test navigation below.
+capture_settings_category() {
+  local accessible_pattern="$1"
+  local title="$2"
+  local basename="$3"
+  tap_visible_label "$accessible_pattern" content-desc
+  capture_verified_screen "$basename" "$title" true
+  tap_visible_label '^(بازگشت به تنظیمات|Back to settings)$' content-desc
+  for attempt in $(seq 1 15); do
+    sleep 1
+    dump_ui_to screenshots/advanced-settings-window.xml || continue
+    if assert_advanced_settings_screen screenshots/advanced-settings-window.xml; then break; fi
+  done
+  assert_advanced_settings_screen screenshots/advanced-settings-window.xml
+}
+
+# Visit each settings category, verify its actual page title and back control,
+# take a screenshot, and return without touching any setting.
+capture_settings_category '^تنظیمات برنامه$' 'تنظیمات برنامه' app-preferences-page
+capture_settings_category '^آزمایش$' 'آزمایش' testing-settings-page
+capture_settings_category '^اتصالها$' 'اتصال‌ها' connection-settings-page
+capture_settings_category '^.*FilterNet.*$' 'عیب‌یابی هوشمند شبکه (FilterNet)' filternet-settings-page
+capture_settings_category '^زنجیرهٔ اتصال$' 'زنجیرهٔ اتصال' connection-chain-settings-page
+capture_settings_category '^تقسیم تونل$' 'تقسیم تونل' split-tunnel-settings-page
+capture_settings_category '^اشتراکگذاری ویپیان$' 'اشتراک‌گذاری وی‌پی‌ان' sharing-settings-page
+capture_settings_category '^محافظت سیستم$' 'محافظت سیستم' system-protection-settings-page
+
 tap_visible_label '^(ویپیان|VPN)$' content-desc
 for attempt in $(seq 1 15); do
   sleep 1
   dump_ui || continue
-  if assert_tab_selected screenshots/window.xml 'VPN'; then break; fi
-  if assert_tab_selected screenshots/window.xml 'وی‌پی‌ان'; then break; fi
+  if assert_tab_selected screenshots/window.xml 'VPN' || assert_tab_selected screenshots/window.xml 'وی‌پی‌ان'; then break; fi
 done
-if ! assert_tab_selected screenshots/window.xml 'VPN' && ! assert_tab_selected screenshots/window.xml 'وی‌پی‌ان'; then
-  echo 'VPN/home tab never became selected' >&2
-  exit 1
-fi
+assert_tab_selected screenshots/window.xml 'VPN' || assert_tab_selected screenshots/window.xml 'وی‌پی‌ان'
 
-# Enter the genuine Profiles screen and open its Test action. Matching is by
-# visible accessibility text; the UI is scrolled only if the control is offscreen.
-tap_visible_label '^پروفایل‌ها$' content-desc
-# Confirm the actual bottom-nav destination changed before looking for Test.
+tap_visible_label '^پروفایلها$' content-desc
 for attempt in $(seq 1 15); do
   sleep 1
   dump_ui || continue
-  if python3 - screenshots/window.xml <<'PY'
-import re, sys, xml.etree.ElementTree as ET
-normalize = lambda value: re.sub(r'[\u200c\u200d\u0640]', '', value)
-root = ET.parse(sys.argv[1]).getroot()
-if any(normalize(node.get('content-desc', '')) == normalize('پروفایل‌ها') and node.get('selected') == 'true' for node in root.iter('node')):
-    raise SystemExit(0)
-raise SystemExit(1)
-PY
-  then break; fi
+  if assert_tab_selected screenshots/window.xml 'پروفایل‌ها'; then break; fi
 done
-python3 - screenshots/window.xml <<'PY'
-import re, sys, xml.etree.ElementTree as ET
-normalize = lambda value: re.sub(r'[\u200c\u200d\u0640]', '', value)
-root = ET.parse(sys.argv[1]).getroot()
-assert any(normalize(node.get('content-desc', '')) == normalize('پروفایل‌ها') and node.get('selected') == 'true' for node in root.iter('node')), 'Profiles bottom-nav tab never became selected'
-PY
+assert_tab_selected screenshots/window.xml 'پروفایل‌ها'
 tap_visible_label '^(تست|Test)$'
-for attempt in $(seq 1 20); do
-  sleep 1
-  dump_ui || continue
-  if grep -E 'آزمایش اتصال‌ها|Connection testing' screenshots/window.xml >/dev/null; then break; fi
-done
-# Fail closed: only upload a screenshot if the redesigned real page is visible.
-grep -E 'آزمایش اتصال‌ها|Connection testing' screenshots/window.xml >/dev/null
-! grep -F 'resource-id="com.rezavpn:id/alertTitle"' screenshots/window.xml >/dev/null
-adb exec-out screencap -p > screenshots/connection-testing-page.png
-test -s screenshots/connection-testing-page.png
+capture_verified_screen connection-testing-page 'آزمایش اتصال‌ها|Connection testing'
