@@ -229,7 +229,20 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: ./gradlew -PfirebaseFreeDebug=true connectedDebugAndroidTest
+          script: |
+            set -eu
+            # Match android.yml: pre-authorize VPN setup only in this disposable
+            # test emulator. Production consent handling is untouched.
+            vpn_package=com.rezavpn
+            ./gradlew -PfirebaseFreeDebug=true installDebug
+            adb shell appops set "$vpn_package" ACTIVATE_VPN allow
+            appop_state="$(adb shell appops get "$vpn_package" ACTIVATE_VPN)"
+            echo "$appop_state"
+            if ! echo "$appop_state" | grep -F 'ACTIVATE_VPN: allow' >/dev/null; then
+              echo "ACTIVATE_VPN was not enabled for test package $vpn_package" >&2
+              exit 1
+            fi
+            ./gradlew -PfirebaseFreeDebug=true connectedDebugAndroidTest
 
       - name: Upload ARM64 APK and test results
         if: always()
